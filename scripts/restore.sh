@@ -92,11 +92,19 @@ fi
 # Database restore
 echo ""
 echo "  Dropping database..."
-docker compose exec -T db psql -U "$POSTGRES_USER" -d postgres -c "DROP DATABASE IF EXISTS $POSTGRES_DB;" 2>/dev/null || true
+# WITH (FORCE) terminates open connections (web, adminer) that would otherwise
+# block the drop. Requires PostgreSQL 13+ (we run 17).
+docker compose exec -T db psql -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 \
+  -c "DROP DATABASE IF EXISTS \"$POSTGRES_DB\" WITH (FORCE);"
 echo "  Creating database..."
-docker compose exec -T db psql -U "$POSTGRES_USER" -d postgres -c "CREATE DATABASE $POSTGRES_DB;"
+docker compose exec -T db psql -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 \
+  -c "CREATE DATABASE \"$POSTGRES_DB\";"
 echo "  Restoring from dump..."
-docker compose exec -T db pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --no-acl < "$RESTORE_DIR/db.dump" 2>/dev/null || true
+# pg_restore exits non-zero on harmless warnings (e.g. PostGIS extension comments),
+# so don't abort — but show the output so real failures are visible.
+if ! docker compose exec -T db pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --no-acl < "$RESTORE_DIR/db.dump"; then
+  echo "  Warning: pg_restore reported errors (see above). Review before relying on this restore."
+fi
 echo "  Database restored."
 
 # Media restore
