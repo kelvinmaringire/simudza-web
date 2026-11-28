@@ -34,9 +34,6 @@
                             {{ business.name|slice:":1"|upper }}
                         </span>
                     {% endif %}
-                    {% if business.is_trusted %}
-                        <span class="business-card__badge">Verified</span>
-                    {% endif %}
                 </div>
 
                 <div class="business-card__meta">
@@ -44,7 +41,7 @@
                         <h2 class="business-card__name group-hover:underline">
                             {{ business.name }}
                         </h2>
-                        {% include "partials/verification_level_badge.html" with level_meta=business.level_meta %}
+                        {% include "partials/verification_level_dot.html" with level_meta=business.level_meta size="size-3" %}
                     </div>
                     <p class="business-card__type">
                         {{ business.get_business_type_display }}{% if business.town_or_city %} · {{ business.town_or_city }}{% endif %}{% if business.product_count %} · {{ business.product_count }} product{{ business.product_count|pluralize }}{% endif %}

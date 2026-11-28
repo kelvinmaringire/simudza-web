@@ -45,6 +45,8 @@ class VerificationLevelMeta:
     emoji: str
     rank: int
     shows_reference: bool = False
+    # Compact colour-dot class for dense list views (directory, business list).
+    dot_class: str = "bg-base-content/30"
 
 
 LEVEL_META = {
@@ -59,6 +61,7 @@ LEVEL_META = {
         badge_class="badge-success",
         emoji="🟢",
         rank=0,
+        dot_class="bg-success",
     ),
     VerificationLevel.SOURCE_VERIFIED: VerificationLevelMeta(
         level=VerificationLevel.SOURCE_VERIFIED,
@@ -72,6 +75,7 @@ LEVEL_META = {
         emoji="🔵",
         rank=1,
         shows_reference=True,
+        dot_class="bg-info",
     ),
     VerificationLevel.COMMUNITY_REPORTED: VerificationLevelMeta(
         level=VerificationLevel.COMMUNITY_REPORTED,
@@ -83,6 +87,7 @@ LEVEL_META = {
         badge_class="badge-warning",
         emoji="🟡",
         rank=2,
+        dot_class="bg-warning",
     ),
     VerificationLevel.UNVERIFIED: VerificationLevelMeta(
         level=VerificationLevel.UNVERIFIED,

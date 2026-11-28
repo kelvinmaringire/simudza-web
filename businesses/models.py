@@ -46,6 +46,10 @@ class BusinessQuerySet(models.QuerySet):
     def visible_in_search(self):
         return self.filter(business_searchable_q())
 
+    def with_logo(self):
+        """Listings that can be shown as a logo (homepage slider, logo walls)."""
+        return self.filter(logo__isnull=False)
+
 
 class Business(ClusterableModel):
     class BusinessType(models.TextChoices):

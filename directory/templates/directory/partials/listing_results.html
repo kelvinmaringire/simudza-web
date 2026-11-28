@@ -50,7 +50,7 @@
 
                     <div class="mt-2 min-w-0 space-y-0.5 px-0.5">
                         <h2 class="text-sm leading-snug font-semibold group-hover:underline sm:text-[0.95rem]">
-                            {{ product.name }}
+                            {% include "partials/verification_level_dot.html" with level_meta=product.level_meta size="size-3" class="mr-1 align-middle -translate-y-px" %}{{ product.name }}
                         </h2>
                         {% if product.brand_name or product.business %}
                             <p class="truncate text-xs text-base-content/60 sm:text-sm">
@@ -62,7 +62,6 @@
                                 {{ product.category.name }}
                             </p>
                         {% endif %}
-                        {% include "partials/verified_badge.html" with level_meta=product.level_meta verification_reference=product.verification_reference %}
                     </div>
                 </a>
             {% endwith %}

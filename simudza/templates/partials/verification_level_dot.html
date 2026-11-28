@@ -1,0 +1,8 @@
+{% if level_meta %}
+    <span
+        class="inline-block {{ size|default:'size-2.5' }} shrink-0 rounded-full {{ level_meta.dot_class }}{% if class %} {{ class }}{% endif %}"
+        title="{{ level_meta.label }}"
+        role="img"
+        aria-label="{{ level_meta.label }}"
+    ></span>
+{% endif %}

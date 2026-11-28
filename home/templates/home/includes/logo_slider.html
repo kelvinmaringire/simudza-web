@@ -1,0 +1,22 @@
+{% comment %}
+Seamless right-to-left marquee of company logos. It carries the hero's own
+surface (bg-base-300, no divider) so the strip reads as the foot of the hero
+rather than a separate band.
+
+`logo_strip` comes from businesses.logos.logo_strip() and is None when no
+business has a logo, so nothing renders. The track holds the same group twice
+and slides by exactly half its width, which makes the loop seamless.
+{% endcomment %}
+{% if logo_strip %}
+<section
+    class="simudza-logo-slider bg-base-300 pt-3 pb-10 sm:pt-4 sm:pb-12 lg:pb-14"
+    aria-label="Businesses on Simudza"
+>
+    <div class="simudza-marquee" style="--simudza-marquee-duration: {{ logo_strip.duration_css }}">
+        <div class="simudza-marquee__track">
+            {% include "home/includes/logo_slider_group.html" with businesses=logo_strip.items %}
+            {% include "home/includes/logo_slider_group.html" with businesses=logo_strip.items duplicate=True %}
+        </div>
+    </div>
+</section>
+{% endif %}

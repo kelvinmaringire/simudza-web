@@ -245,19 +245,6 @@
     color: color-mix(in oklab, #000000 28%, transparent);
 }
 
-.business-card__badge {
-    position: absolute;
-    top: 0.6rem;
-    left: 0.6rem;
-    border-radius: 0.35rem;
-    background-color: var(--color-success);
-    color: var(--color-success-content);
-    padding: 0.15rem 0.45rem;
-    font-size: 0.625rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-}
 
 .business-card__meta {
     min-width: 0;
@@ -2223,4 +2210,181 @@ svg.media-protected {
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
+}
+
+/*
+ * Homepage logo slider: a seamless right-to-left marquee of company logos.
+ * The track holds two identical groups and travels exactly half its own width,
+ * so the second group lands where the first started — no visible reset.
+ * Duration comes from the template as --simudza-marquee-duration.
+ */
+.simudza-marquee {
+    overflow: hidden;
+    /* Logos fade out at both edges instead of being chopped off */
+    mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        #000 3rem,
+        #000 calc(100% - 3rem),
+        transparent 100%
+    );
+}
+
+.simudza-marquee__track {
+    display: flex;
+    width: max-content;
+    animation: simudza-marquee-scroll var(--simudza-marquee-duration, 48s) linear
+        infinite;
+    will-change: transform;
+}
+
+.simudza-marquee__group {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    /* Half a gap of padding each side keeps the seam spacing even */
+    padding: 0 0.5rem;
+    margin: 0;
+    list-style: none;
+}
+
+@keyframes simudza-marquee-scroll {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+.simudza-logo-tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 8rem;
+    height: 4rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid color-mix(in oklab, var(--color-base-content) 8%, transparent);
+    border-radius: var(--radius-box, 0.75rem);
+    background-color: var(--color-base-100);
+    transition:
+        transform 200ms ease,
+        border-color 200ms ease,
+        box-shadow 200ms ease;
+}
+
+/*
+ * Most company logos are drawn for a white background: on dark themes the tile
+ * keeps one, so brand colours and black wordmarks stay readable.
+ */
+[data-theme="dark"] .simudza-logo-tile {
+    border-color: color-mix(in oklab, #ffffff 16%, transparent);
+    background-color: color-mix(in oklab, #ffffff 94%, transparent);
+}
+
+.simudza-logo-tile__img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    opacity: 0.85;
+    transition: opacity 200ms ease;
+}
+
+/* Hover lift on desktop pointers only; keyboard focus gets the same emphasis */
+@media (hover: hover) and (pointer: fine) {
+    .simudza-marquee:hover .simudza-marquee__track {
+        animation-play-state: paused;
+    }
+
+    .simudza-logo-tile:hover {
+        transform: translateY(-2px);
+        border-color: color-mix(in oklab, var(--color-base-content) 18%, transparent);
+        box-shadow: 0 6px 16px color-mix(in oklab, var(--color-base-content) 12%, transparent);
+    }
+
+    .simudza-logo-tile:hover .simudza-logo-tile__img {
+        opacity: 1;
+    }
+}
+
+.simudza-marquee:focus-within .simudza-marquee__track {
+    animation-play-state: paused;
+}
+
+.simudza-logo-tile:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.simudza-logo-tile:focus-visible .simudza-logo-tile__img {
+    opacity: 1;
+}
+
+@media (min-width: 640px) {
+    .simudza-marquee__group {
+        gap: 1.5rem;
+        padding: 0 0.75rem;
+    }
+
+    .simudza-logo-tile {
+        width: 9.5rem;
+        height: 4.5rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .simudza-marquee {
+        mask-image: linear-gradient(
+            to right,
+            transparent 0,
+            #000 6rem,
+            #000 calc(100% - 6rem),
+            transparent 100%
+        );
+    }
+
+    .simudza-marquee__group {
+        gap: 2rem;
+        padding: 0 1rem;
+    }
+
+    .simudza-logo-tile {
+        width: 10.5rem;
+        height: 5rem;
+    }
+}
+
+/*
+ * No animation when the visitor asks for less motion: show a single group they
+ * can swipe / scroll through instead, and drop the decorative duplicate.
+ */
+@media (prefers-reduced-motion: reduce) {
+    .simudza-marquee {
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .simudza-marquee::-webkit-scrollbar {
+        display: none;
+    }
+
+    .simudza-marquee__track {
+        animation: none;
+        width: auto;
+    }
+
+    .simudza-marquee__group[aria-hidden="true"] {
+        display: none;
+    }
+
+    .simudza-logo-tile,
+    .simudza-logo-tile__img {
+        transition: none;
+    }
+
+    .simudza-logo-tile:hover {
+        transform: none;
+    }
 }

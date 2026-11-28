@@ -1,0 +1,27 @@
+{% load wagtailimages_tags %}
+{% comment %}
+One group of logo tiles. Rendered a second time with duplicate=True purely to
+carry the animation; that copy is hidden from assistive tech and the tab order.
+{% endcomment %}
+<ul class="simudza-marquee__group" {% if duplicate %}aria-hidden="true"{% endif %}>
+    {% for business in businesses %}
+        <li>
+            <a
+                href="{{ business.get_absolute_url }}"
+                class="simudza-logo-tile"
+                {% if duplicate %}tabindex="-1"{% endif %}
+            >
+                {% image business.logo max-320x96 format-webp as logo %}
+                <img
+                    src="{{ logo.url }}"
+                    width="{{ logo.width }}"
+                    height="{{ logo.height }}"
+                    alt="{{ business.name }}"
+                    loading="lazy"
+                    decoding="async"
+                    class="simudza-logo-tile__img"
+                />
+            </a>
+        </li>
+    {% endfor %}
+</ul>
