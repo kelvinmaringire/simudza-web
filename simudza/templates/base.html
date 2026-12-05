@@ -5,6 +5,7 @@
     lang="en"
     data-cart-sync="{% if cart_can_sync %}1{% else %}0{% endif %}"
     data-cart-logged-in="{% if user.is_authenticated %}1{% else %}0{% endif %}"
+    data-cart-enabled="{% if marketplace_cart_enabled %}1{% else %}0{% endif %}"
     data-cart-sync-url="{% url 'marketplace:cart_sync' %}"
     data-tax-enabled="{% if tax_enabled %}1{% else %}0{% endif %}"
     data-tax-mode="{{ tax_pricing_mode|default:'excluded' }}"
@@ -78,12 +79,14 @@
                 {% include "partials/dock.html" %}
             </div>
 
+            {% if marketplace_cart_enabled %}
             <div class="drawer-side z-[60]">
                 <label for="cart-drawer" aria-label="Close cart" class="drawer-overlay"></label>
                 <aside id="cart-drawer-panel" class="bg-base-100 min-h-full w-[22rem] max-w-[calc(100vw-2rem)] p-4 sm:w-[26rem] sm:p-5">
                     {% include "marketplace/partials/cart_drawer.html" %}
                 </aside>
             </div>
+            {% endif %}
         </div>
 
         {# Global javascript #}

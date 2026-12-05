@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load wagtailimages_tags %}
+{% load wagtailcore_tags wagtailimages_tags %}
 
 {% block title %}{{ product.name }}{% endblock %}
 
@@ -253,7 +253,7 @@
 
                 {% for option in variant_options %}
                     {% with variant=option.variant %}
-                        {% if variant.size_display or variant.packaging %}
+                        {% if variant.size_display %}
                             <dl
                                 class="product-variant-specs mt-4 max-w-prose"
                                 {% if variant_options|length > 1 %}
@@ -267,12 +267,6 @@
                                         <dd>{{ variant.size_display }}</dd>
                                     </div>
                                 {% endif %}
-                                {% if variant.packaging %}
-                                    <div>
-                                        <dt>Packaging</dt>
-                                        <dd>{{ variant.packaging }}</dd>
-                                    </div>
-                                {% endif %}
                             </dl>
                         {% endif %}
                     {% endwith %}
@@ -282,11 +276,11 @@
             {% endif %}
 
             {# Contact maker — directory pages don't add to cart here #}
-            {% if business.phone or business.email or business.website %}
+            {% if business.primary_phone or business.email or business.website %}
                 <div class="mt-5 flex flex-wrap items-center gap-2">
-                    {% if business.phone %}
+                    {% if business.primary_phone %}
                         <a
-                            href="tel:{{ business.phone }}"
+                            href="tel:{{ business.primary_phone.e164 }}"
                             class="product-contact-btn product-contact-btn--call"
                         >
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="product-contact-btn__icon" aria-hidden="true">
@@ -330,7 +324,7 @@
                     {% endif %}
     {% if product.description %}
                         <div class="prose max-w-none text-sm leading-relaxed text-base-content/70 sm:text-[0.95rem]">
-                            {{ product.description|linebreaks }}
+                            {{ product.description|richtext }}
                     </div>
                 {% endif %}
                     </div>
@@ -400,20 +394,20 @@
                         </span>
                     </a>
 
-                    {% if business.phone or business.email or business.website or business.address or business.town_or_city %}
+                    {% if business.primary_phone or business.email or business.website or business.address or business.town_or_city %}
                         <ul class="product-maker-contacts">
-                            {% if business.phone %}
+                            {% for number in business.phone_numbers %}
                                 <li>
-                                    <a href="tel:{{ business.phone }}" class="product-maker-contact product-maker-contact--call">
+                                    <a href="tel:{{ number.e164 }}" class="product-maker-contact product-maker-contact--call">
                                         <span class="product-maker-contact__icon" aria-hidden="true">
                                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                                                 <path fill-rule="evenodd" d="M2 3.5A1.5 1.5 0 0 1 3.5 2h1.148a1.5 1.5 0 0 1 1.465 1.175l.716 3.223a1.5 1.5 0 0 1-1.052 1.767l-.933.267c-.41.117-.643.555-.48.95a11.542 11.542 0 0 0 6.254 6.254c.395.163.833-.07.95-.48l.267-.933a1.5 1.5 0 0 1 1.767-1.052l3.223.716A1.5 1.5 0 0 1 18 15.352V16.5a1.5 1.5 0 0 1-1.5 1.5H15c-1.149 0-2.263-.15-3.326-.43A13.022 13.022 0 0 1 2.43 8.326 13.019 13.019 0 0 1 2 5V3.5Z" clip-rule="evenodd" />
                                             </svg>
                                         </span>
-                                        <span class="product-maker-contact__value">{{ business.phone }}</span>
+                                        <span class="product-maker-contact__value">{{ number.display }}</span>
                                     </a>
                                 </li>
-                            {% endif %}
+                            {% endfor %}
                             {% if business.email %}
                                 <li>
                                     <a

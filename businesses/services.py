@@ -6,10 +6,11 @@ from wagtail.images import get_image_model
 
 from inventory.services import set_variant_identifiers
 from marketplace.offers import set_variant_price
-from products.forms import save_product_with_unique_slug
+from products.services import save_product_with_unique_slug
 from products.models import Product
 from products.services import upsert_default_variant
 from simudza.utils.collections import business_logo_collection
+from simudza.utils.richtext import text_to_richtext
 
 from .models import Business, save_business_with_unique_slug
 from .verification.levels import VerificationLevel, is_trusted_level
@@ -92,7 +93,7 @@ def owner_save_company(user, data, *, business=None, logo_upload=None):
         if data.get("business_type"):
             business.business_type = data["business_type"]
         if "description" in data:
-            business.description = data.get("description") or ""
+            business.description = text_to_richtext(data.get("description"))
         if "website" in data:
             business.website = data.get("website") or ""
         if "email" in data:
@@ -144,7 +145,7 @@ def owner_save_product(user, business, data, *, product=None, image_upload=None)
                 business=business,
                 name=data["name"],
                 short_description=data.get("short_description") or "",
-                description=data.get("description") or "",
+                description=text_to_richtext(data.get("description")),
                 category=data["category"],
                 origin_type=data.get("origin_type") or Product.OriginType.MADE_IN_ZIMBABWE,
                 brand_name=data.get("brand_name") or "",
@@ -156,7 +157,7 @@ def owner_save_product(user, business, data, *, product=None, image_upload=None)
             if "short_description" in data:
                 product.short_description = data.get("short_description") or ""
             if "description" in data:
-                product.description = data.get("description") or ""
+                product.description = text_to_richtext(data.get("description"))
             if data.get("category"):
                 product.category = data["category"]
             if data.get("origin_type"):

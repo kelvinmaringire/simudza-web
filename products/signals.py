@@ -4,7 +4,7 @@ from django.dispatch import receiver
 
 from reviews.models import ProductReview
 
-from .models import Product, ProductImage
+from .models import Product, ProductImage, ProductVariant, ProductVariantImage
 from .quality import refresh_product_quality
 
 
@@ -43,6 +43,45 @@ def product_child_quality_on_save(sender, instance, raw=False, **kwargs):
 def product_child_quality_on_delete(sender, instance, **kwargs):
     if instance.product_id:
         _schedule_product_refresh(instance.product_id)
+
+
+def _variant_product_pk(variant_id):
+    if not variant_id:
+        return None
+    return (
+        ProductVariant.objects.filter(pk=variant_id)
+        .values_list("product_id", flat=True)
+        .first()
+    )
+
+
+@receiver(post_save, sender=ProductVariant)
+def product_variant_quality_on_save(sender, instance, raw=False, **kwargs):
+    if raw or not instance.product_id:
+        return
+    _schedule_product_refresh(instance.product_id)
+
+
+@receiver(post_delete, sender=ProductVariant)
+def product_variant_quality_on_delete(sender, instance, **kwargs):
+    if instance.product_id:
+        _schedule_product_refresh(instance.product_id)
+
+
+@receiver(post_save, sender=ProductVariantImage)
+def product_variant_image_quality_on_save(sender, instance, raw=False, **kwargs):
+    if raw:
+        return
+    product_pk = _variant_product_pk(instance.variant_id)
+    if product_pk:
+        _schedule_product_refresh(product_pk)
+
+
+@receiver(post_delete, sender=ProductVariantImage)
+def product_variant_image_quality_on_delete(sender, instance, **kwargs):
+    product_pk = _variant_product_pk(instance.variant_id)
+    if product_pk:
+        _schedule_product_refresh(product_pk)
 
 
 @receiver(post_save, sender=ProductReview)

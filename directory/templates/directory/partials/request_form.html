@@ -1,0 +1,44 @@
+<form
+    method="post"
+    action="{% url 'directory:request' %}"
+    hx-post="{% url 'directory:request' %}"
+    hx-target="#product-request-panel"
+    hx-swap="innerHTML"
+    class="space-y-5"
+>
+    {% csrf_token %}
+    {# Honeypot: hidden from people, so anything typed here came from a bot. #}
+    <input type="text" name="website" value="" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+    {% if form.non_field_errors %}
+        <div class="alert alert-error alert-soft text-sm">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <fieldset class="card border-base-300 bg-base-100 border shadow-sm">
+        <div class="card-body gap-4 p-4 sm:p-6">
+            <legend class="text-base font-semibold">What are you looking for?</legend>
+            {% include "partials/form_field.html" with field=form.product_name %}
+            {% include "partials/form_field.html" with field=form.category_text %}
+            {% include "partials/form_field.html" with field=form.details %}
+        </div>
+    </fieldset>
+
+    {% if not user.is_authenticated %}
+        <fieldset class="card border-base-300 bg-base-100 border shadow-sm">
+            <div class="card-body gap-4 p-4 sm:p-6">
+                <legend class="text-base font-semibold">
+                    Your details <span class="text-sm font-normal text-base-content/60">(optional)</span>
+                </legend>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    {% include "partials/form_field.html" with field=form.guest_name %}
+                    {% include "partials/form_field.html" with field=form.guest_email %}
+                </div>
+            </div>
+        </fieldset>
+    {% endif %}
+
+    <div class="flex flex-wrap items-center justify-end gap-2">
+        <a href="{% url 'directory:index' %}" class="btn btn-ghost">Cancel</a>
+        <button type="submit" class="btn btn-primary">Send request</button>
+    </div>
+</form>

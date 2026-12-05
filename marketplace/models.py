@@ -539,4 +539,7 @@ class MarketplacePage(Page):
     def serve(self, request, *args, **kwargs):
         from django.shortcuts import redirect
 
+        from marketplace.availability import require_marketplace_enabled
+
+        require_marketplace_enabled()
         return redirect("marketplace:index", permanent=False)

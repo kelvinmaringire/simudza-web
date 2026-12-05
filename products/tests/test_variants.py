@@ -33,13 +33,13 @@ class ProductVariantDomainTests(TestCase):
         self.assertTrue(Inventory.objects.filter(variant=variant).exists())
 
     def test_upsert_default_variant_updates_first_variant(self):
-        first = upsert_default_variant(self.product, packaging="Can")
-        upsert_default_variant(self.product, packaging="PET bottle")
+        first = upsert_default_variant(self.product, size_unit="ml")
+        upsert_default_variant(self.product, size_unit="l")
         self.product.refresh_from_db()
         variants = list(self.product.variants.order_by("pk"))
         self.assertEqual(len(variants), 1)
         self.assertEqual(variants[0].pk, first.pk)
-        self.assertEqual(variants[0].packaging, "PET bottle")
+        self.assertEqual(variants[0].size_unit, "l")
 
     def test_marketplace_enabled_creates_default_variant_offer_and_inventory(self):
         self.assertFalse(self.product.variants.exists())

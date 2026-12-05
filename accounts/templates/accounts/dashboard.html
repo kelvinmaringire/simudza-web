@@ -11,7 +11,9 @@
 {% endblock %}
 
 {% block dashboard_actions %}
+{% if marketplace_enabled %}
 <a href="{% url 'marketplace:index' %}" class="btn btn-primary btn-sm hidden sm:inline-flex">Shop</a>
+{% endif %}
 {% endblock %}
 
 {% block dashboard_content %}
@@ -24,13 +26,17 @@
 {% endif %}
 
 <div class="stats stats-vertical sm:stats-horizontal bg-base-100 border-base-300 mb-6 w-full border shadow-sm">
+    {% if marketplace_cart_enabled %}
     <div class="stat">
         <div class="stat-title">Cart items</div>
         <div class="stat-value text-primary" x-text="$store.cart.count">0</div>
         <div class="stat-desc">
+            {% if marketplace_enabled %}
             <a href="{% url 'marketplace:index' %}" class="link link-hover">Go to marketplace</a>
+            {% endif %}
         </div>
     </div>
+    {% endif %}
     <div class="stat">
         <div class="stat-title">Orders</div>
         <div class="stat-value">{{ order_count }}</div>
@@ -48,6 +54,7 @@
 </div>
 
 <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    {% if marketplace_enabled %}
     <div class="card border-base-300 bg-base-100 border shadow-sm">
         <div class="card-body">
             <h2 class="card-title text-base">Marketplace</h2>
@@ -57,6 +64,7 @@
             </div>
         </div>
     </div>
+    {% endif %}
 
     <div class="card border-base-300 bg-base-100 border shadow-sm">
         <div class="card-body">

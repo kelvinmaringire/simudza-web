@@ -5,10 +5,13 @@ from django.db.models import Q
 from django.urls import reverse
 from modelcluster.fields import ParentalKey
 from modelcluster.models import ClusterableModel
+from wagtail.fields import RichTextField
 from wagtail.images import get_image_model
 
+from simudza.utils.richtext import richtext_to_text
 from simudza.utils.slugs import save_with_unique_slug, unique_slug
 
+from .phones import parse_phone_numbers
 from .videos import BusinessVideoKind, VideoLink
 from .verification.levels import (
     LifecycleStatus,
@@ -71,7 +74,19 @@ class Business(ClusterableModel):
         default=BusinessType.OTHER,
     )
 
-    description = models.TextField(blank=True)
+    description = RichTextField(
+        blank=True,
+        features=[
+            "h3",
+            "h4",
+            "bold",
+            "italic",
+            "ol",
+            "ul",
+            "link",
+            "hr",
+        ],
+    )
 
     logo = models.ForeignKey(
         get_image_model(),
@@ -202,6 +217,22 @@ class Business(ClusterableModel):
 
     def __str__(self):
         return self.name
+
+    @property
+    def description_text(self):
+        """The description as plain text, for metadata, exports and checks."""
+        return richtext_to_text(self.description)
+
+    @property
+    def phone_numbers(self):
+        """Every dialable number in the phone field, parsed for ``tel:`` links."""
+        return parse_phone_numbers(self.phone)
+
+    @property
+    def primary_phone(self):
+        """The number a single Call button dials, or None when there is none."""
+        numbers = self.phone_numbers
+        return numbers[0] if numbers else None
 
     @property
     def freshness(self):

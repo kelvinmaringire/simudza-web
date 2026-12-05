@@ -1,24 +1,13 @@
 from django import forms
 
 from history.context import change_context
-from simudza.utils.slugs import save_with_unique_slug, unique_slug
 from wagtail.admin.forms import WagtailAdminModelForm
 from wagtail.admin.forms.models import formfield_for_dbfield
 
 from businesses.verification.levels import LifecycleStatus, VerificationLevel
 
 from .models import Product
-
-
-def unique_product_slug(name, *, exclude_pk=None):
-    """Build a unique slug from name, appending -2, -3, ... on collision."""
-    return unique_slug(Product, name, fallback="product", exclude_pk=exclude_pk)
-
-
-def save_product_with_unique_slug(product, *, name=None, save=None):
-    return save_with_unique_slug(
-        product, name or product.name, fallback="product", save=save
-    )
+from .services import save_product_with_unique_slug, unique_product_slug
 
 
 class ProductForm(WagtailAdminModelForm):

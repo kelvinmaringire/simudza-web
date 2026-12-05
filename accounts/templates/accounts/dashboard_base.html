@@ -59,6 +59,7 @@
                         Overview
                     </a>
                 </li>
+                {% if marketplace_cart_enabled %}
                 <li>
                     <label for="cart-drawer" class="cursor-pointer">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><circle cx="9" cy="20" r="1"></circle><circle cx="17" cy="20" r="1"></circle><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.4a2 2 0 0 0 2-1.5L21 8H6"></path></svg>
@@ -66,6 +67,7 @@
                         <span class="badge badge-sm badge-success font-bold" x-data x-show="$store.cart.count > 0" x-cloak x-text="$store.cart.count"></span>
                     </label>
                 </li>
+                {% endif %}
                 <li>
                     <a href="{% url 'accounts:dashboard' %}#orders">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M6 2h12l2 6H4L6 2Z"></path><path d="M4 8v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"></path><path d="M10 12h4"></path></svg>

@@ -77,7 +77,7 @@ def evaluate_business(business: Business, *, now=None) -> QualityReport:
         Check(
             "description",
             "Description",
-            bool(business.description and business.description.strip()),
+            bool(business.description_text),
         ),
         Check("logo", "Logo", business.logo_id is not None),
         Check("phone", "Phone", has_phone),

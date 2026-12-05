@@ -40,6 +40,7 @@ from businesses.verification.workflow import (
     staff_set_level,
     verification_exceptions,
 )
+from directory.dashboard import open_product_request_count, open_product_requests
 from products.models import Product
 
 from .forms import (
@@ -152,6 +153,8 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             context["flagged_businesses"] = flagged_businesses()
             context["flagged_products"] = flagged_products()
             context["open_reports"] = open_reports()
+            context["open_product_requests"] = open_product_requests()
+            context["open_product_request_count"] = open_product_request_count()
             exceptions = verification_exceptions()
             context["verification_exceptions"] = exceptions
             context["verification_attention_count"] = len(exceptions)

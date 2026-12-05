@@ -85,6 +85,31 @@ def register_data_quality_menu_item():
 
 
 @hooks.register("insert_global_admin_css")
+def simudza_admin_listing_css():
+    # Listings with many columns (products, businesses) squeezed the title
+    # column until Wagtail's `word-break: break-word` split names mid-word.
+    # Keep whole words, give the column a floor, and let the table scroll
+    # sideways instead of being clipped by the content wrapper.
+    return mark_safe(
+        """
+        <style>
+            #listing-results {
+                overflow-x: auto;
+            }
+            .listing td.title,
+            .listing th.title {
+                word-break: normal;
+                overflow-wrap: break-word;
+            }
+            .listing td.title {
+                min-width: 12rem;
+            }
+        </style>
+        """
+    )
+
+
+@hooks.register("insert_global_admin_css")
 def simudza_admin_branding_css():
     # Compact branding: full logo when expanded, favicon when collapsed.
     return mark_safe(

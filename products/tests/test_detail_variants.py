@@ -70,7 +70,6 @@ class ProductDetailVariantPageTests(TestCase):
             sort_order=1,
             size_value=Decimal("2"),
             size_unit="L",
-            packaging="Bottle",
         )
         self.second = ProductVariant.objects.create(
             product=self.product,

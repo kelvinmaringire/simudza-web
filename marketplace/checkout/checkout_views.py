@@ -11,6 +11,7 @@ from django.views import View
 from django.views.decorators.csrf import csrf_exempt
 from django.conf import settings
 
+from marketplace.availability import CheckoutEnabledMixin
 from marketplace.checkout.checkout_forms import (
     CustomerCheckoutForm,
     FulfilmentCheckoutForm,
@@ -100,14 +101,14 @@ def _checkout_context(request, checkout, step, *, form=None, extra=None):
     return ctx
 
 
-class CheckoutEntryView(LoginRequiredMixin, View):
+class CheckoutEntryView(CheckoutEnabledMixin, LoginRequiredMixin, View):
     login_url = reverse_lazy("accounts:login")
 
     def get(self, request):
         return redirect("marketplace:checkout_step", step="cart")
 
 
-class CheckoutStepView(LoginRequiredMixin, View):
+class CheckoutStepView(CheckoutEnabledMixin, LoginRequiredMixin, View):
     login_url = reverse_lazy("accounts:login")
 
     def get(self, request, step):

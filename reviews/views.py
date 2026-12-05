@@ -1,4 +1,3 @@
-from django.core.cache import cache
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.views import View
@@ -6,6 +5,7 @@ from django.views import View
 from businesses.models import Business
 from businesses.verification.workflow import notify_owner_of_report
 from products.models import Product
+from simudza.utils.throttle import client_ip, is_throttled, record_throttle
 
 from .forms_public import ListingReportForm
 from .models import BusinessReview, ProductReview, ReportStatus
@@ -15,10 +15,7 @@ REPORT_WINDOW_SECONDS = 3600
 
 
 def _client_ip(request):
-    forwarded = request.META.get("HTTP_X_FORWARDED_FOR")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    return request.META.get("REMOTE_ADDR")
+    return client_ip(request)
 
 
 def _throttle_key(kind, listing_pk, ip):
@@ -27,16 +24,15 @@ def _throttle_key(kind, listing_pk, ip):
 
 def _is_throttled(request, kind, listing_pk):
     ip = _client_ip(request) or "unknown"
-    key = _throttle_key(kind, listing_pk, ip)
-    count = cache.get(key, 0)
-    return count >= REPORT_LIMIT
+    return is_throttled(_throttle_key(kind, listing_pk, ip), limit=REPORT_LIMIT)
 
 
 def _record_throttle(request, kind, listing_pk):
     ip = _client_ip(request) or "unknown"
-    key = _throttle_key(kind, listing_pk, ip)
-    count = cache.get(key, 0)
-    cache.set(key, count + 1, REPORT_WINDOW_SECONDS)
+    record_throttle(
+        _throttle_key(kind, listing_pk, ip),
+        window=REPORT_WINDOW_SECONDS,
+    )
 
 
 class ReportProductView(View):

@@ -3,7 +3,7 @@ from import_export.widgets import ForeignKeyWidget
 
 from businesses.models import Business
 from categories.models import Category
-from products.forms import save_product_with_unique_slug
+from products.services import save_product_with_unique_slug
 from simudza.utils.import_export_mixins import ImportUserMixin, VerificationLevelMixin
 
 from .models import Product

@@ -48,6 +48,7 @@
         <span class="dock-label">Companies</span>
     </a>
 
+    {% if marketplace_nav_enabled %}
     <a
         href="{% url 'marketplace:index' %}"
         {% if request.resolver_match and request.resolver_match.namespace == "marketplace" %}class="dock-active"{% endif %}
@@ -62,6 +63,7 @@
         </svg>
         <span class="dock-label">Marketplace</span>
     </a>
+    {% endif %}
 
     {% if user.is_authenticated %}
         <a

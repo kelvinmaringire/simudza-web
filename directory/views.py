@@ -1,11 +1,15 @@
 from django.db.models import F
-from django.shortcuts import redirect
-from django.views.generic import DetailView, ListView
+from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.views.generic import DetailView, FormView, ListView
 
 from products.models import product_searchable_q, product_served_q
+from simudza.utils.throttle import client_ip, is_throttled, record_throttle
 
 from .filters import DirectoryListingFilter, build_directory_category_tree
+from .forms_public import ProductRequestForm
 from .models import DirectoryListing, DirectoryPage
+from .services import create_product_request
 
 
 FILTER_PARAM_NAMES = (
@@ -133,3 +137,87 @@ class DirectoryProductDetailView(DetailView):
         listing = self.get_object()
         DirectoryListing.objects.filter(pk=listing.pk).update(views=F("views") + 1)
         return redirect("products:detail", slug=listing.product.slug)
+
+
+# --- Product requests -------------------------------------------------------
+
+REQUEST_LIMIT = 5
+REQUEST_WINDOW_SECONDS = 3600
+
+# Query parameter the directory's empty-state CTA uses to prefill the name.
+REQUEST_NAME_PARAM = "name"
+
+
+def _request_throttle_key(ip):
+    return f"product-request:{ip}"
+
+
+class ProductRequestView(FormView):
+    """Public page for asking Simudza to list a product it does not carry."""
+
+    form_class = ProductRequestForm
+    template_name = "directory/product_request.html"
+
+    def get_initial(self):
+        initial = super().get_initial()
+        # Arrived from a search that found nothing: start from what they typed.
+        searched = self.request.GET.get(REQUEST_NAME_PARAM, "").strip()
+        if searched:
+            initial["product_name"] = searched[:250]
+        return initial
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["submitted"] = "submitted" in self.request.GET
+        return context
+
+    def post(self, request, *args, **kwargs):
+        form = self.get_form()
+
+        # Bots learn nothing: a tripped honeypot or a throttled address gets
+        # the same thank-you a real submission does.
+        if form.is_honeypot_triggered():
+            return self._success()
+
+        ip = client_ip(request) or "unknown"
+        if is_throttled(_request_throttle_key(ip), limit=REQUEST_LIMIT):
+            return self._success()
+
+        if not form.is_valid():
+            return self.form_invalid(form)
+
+        record_throttle(
+            _request_throttle_key(ip),
+            window=REQUEST_WINDOW_SECONDS,
+        )
+        create_product_request(
+            product_name=form.cleaned_data["product_name"],
+            category_text=form.cleaned_data.get("category_text") or "",
+            details=form.cleaned_data.get("details") or "",
+            user=request.user if request.user.is_authenticated else None,
+            guest_name=form.cleaned_data.get("guest_name") or "",
+            guest_email=form.cleaned_data.get("guest_email") or "",
+            ip_address=client_ip(request),
+        )
+        return self._success()
+
+    def form_invalid(self, form):
+        # Under HTMX the response replaces #product-request-panel, so send the
+        # form partial back — a full page render would nest a document in it.
+        if self.request.headers.get("HX-Request"):
+            return render(
+                self.request,
+                "directory/partials/request_form.html",
+                {"form": form},
+                status=400,
+            )
+        return super().form_invalid(form)
+
+    def _success(self):
+        if self.request.headers.get("HX-Request"):
+            return render(
+                self.request,
+                "directory/partials/request_thanks.html",
+                {},
+            )
+        return redirect(f"{reverse('directory:request')}?submitted=1")

@@ -15,6 +15,7 @@ from history.models import ChangeLog
 from history.undo import UndoError, batch_entries, undo_blocker, undo_entries
 from marketplace.tests.helpers import add_sellable_variant
 from products.models import Product
+from simudza.tests.helpers import draftail_value
 
 
 class ChangeLogCaptureTests(TestCase):
@@ -119,7 +120,7 @@ class ChangeLogCaptureTests(TestCase):
             "business": self.product.business_id,
             "name": self.product.name,
             "short_description": "",
-            "description": "Updated story",
+            "description": draftail_value("Updated story"),
             "category": self.category.pk,
             "origin_type": self.product.origin_type,
             "brand_name": "",
@@ -139,7 +140,6 @@ class ChangeLogCaptureTests(TestCase):
             "variants-0-name": "",
             "variants-0-size_value": "",
             "variants-0-size_unit": "",
-            "variants-0-packaging": "",
             "variants-0-ORDER": "1",
             "variants-0-images-TOTAL_FORMS": "0",
             "variants-0-images-INITIAL_FORMS": "0",

@@ -62,6 +62,7 @@ document.addEventListener("alpine:init", function () {
     Alpine.store("cart", {
         items: readCartStorage(),
         syncUrl: "/marketplace/cart/sync/",
+        enabled: true,
         canSync: false,
         isLoggedIn: false,
         _syncTimer: null,
@@ -125,7 +126,9 @@ document.addEventListener("alpine:init", function () {
 
         init() {
             const root = document.documentElement;
-            this.canSync = root.dataset.cartSync === "1";
+            // Server-side switch (Wagtail > Settings > Marketplace).
+            this.enabled = root.dataset.cartEnabled !== "0";
+            this.canSync = this.enabled && root.dataset.cartSync === "1";
             this.isLoggedIn = root.dataset.cartLoggedIn === "1";
             this.syncUrl = root.dataset.cartSyncUrl || this.syncUrl;
             this.taxEnabled = root.dataset.taxEnabled === "1";
@@ -190,6 +193,9 @@ document.addEventListener("alpine:init", function () {
         },
 
         add(line, quantity) {
+            if (!this.enabled) {
+                return;
+            }
             const id = Number(line.id);
             const maxQty = Number(line.maxQty || 99);
             const addQty = Math.max(1, Math.floor(Number(quantity) || 1));

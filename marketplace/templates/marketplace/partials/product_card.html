@@ -54,7 +54,13 @@
                 {% endif %}
                 <span class="mp-card__price-value">{{ currency_symbol }}{{ product.from_price }}</span>
             </p>
-            {% if variants|length == 1 %}
+            {% if not marketplace_cart_enabled %}
+                <a href="{{ product.get_marketplace_url }}" class="mp-card__add btn btn-outline btn-primary btn-sm inline-flex items-center gap-1">
+                    <span class="hidden sm:inline">View</span>
+                    <span class="sm:hidden" aria-hidden="true">&rarr;</span>
+                    <span class="sr-only">View {{ product.name }}</span>
+                </a>
+            {% elif variants|length == 1 %}
                 {% with v=variants.0 %}
                 <button
                     type="button"

@@ -1,18 +1,32 @@
-"""
-This services.py file manages the default product variant in Simudza. It ensures
-that when a product is saved through a workflow that supports a single variant,
-the system updates the product's first variant or creates one if none exists.
+"""Product write helpers shared by every save path.
+
+Slugs stay unique across the registry, and products saved through a workflow
+that supports a single variant update that variant (or create one) here, so the
+admin, the owner dashboard and imports all write the same way.
 """
 
-from .models import ProductVariant
+from simudza.utils.numbers import plain_decimal
+from simudza.utils.slugs import save_with_unique_slug, unique_slug
+
+from .models import Product, ProductVariant
+
+
+def unique_product_slug(name, *, exclude_pk=None):
+    """Build a unique slug from name, appending -2, -3, ... on collision."""
+    return unique_slug(Product, name, fallback="product", exclude_pk=exclude_pk)
+
+
+def save_product_with_unique_slug(product, *, name=None, save=None):
+    """Save a product, keeping its slug unique against the rest of the registry."""
+    return save_with_unique_slug(
+        product, name or product.name, fallback="product", save=save
+    )
 
 
 def _variant_name_from_size(size_value, size_unit):
     if size_value is None and not size_unit:
         return "Standard"
-    value = ""
-    if size_value is not None:
-        value = format(size_value, "f").rstrip("0").rstrip(".")
+    value = plain_decimal(size_value)
     unit = size_unit or ""
     label = f"{value} {unit}".strip()
     return label or "Standard"
@@ -23,7 +37,6 @@ def upsert_default_variant(
     *,
     size_value=None,
     size_unit="",
-    packaging="",
 ):
     """
     Update the product's first variant, or create one if none exist.
@@ -37,7 +50,6 @@ def upsert_default_variant(
         )
     variant.size_value = size_value
     variant.size_unit = size_unit or ""
-    variant.packaging = packaging or ""
     if not variant.name:
         variant.name = _variant_name_from_size(size_value, size_unit)
     variant.save()

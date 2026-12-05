@@ -11,6 +11,7 @@ from django.views.generic import DetailView, ListView
 from products.models import Product, ProductImage, ProductVariantImage
 from products.views import build_gallery
 
+from .availability import MarketplaceEnabledMixin, require_cart_enabled
 from .models import MarketplacePage, VariantOffer
 from .offers import sellable_variants
 from .settings import get_marketplace_currency
@@ -32,7 +33,7 @@ from marketplace.cart.cart_workflow import serialize_cart_lines, sync_cart
 JSON_LD_ESCAPES = {ord("<"): "\\u003C", ord(">"): "\\u003E", ord("&"): "\\u0026"}
 
 
-class MarketplaceProductQuerysetMixin:
+class MarketplaceProductQuerysetMixin(MarketplaceEnabledMixin):
     paginate_by = 24
 
     def get_search_query(self):
@@ -113,7 +114,7 @@ class MarketplaceResultsView(MarketplaceProductQuerysetMixin, ListView):
     template_name = "marketplace/partials/product_results.html"
 
 
-class MarketplaceProductDetailView(DetailView):
+class MarketplaceProductDetailView(MarketplaceEnabledMixin, DetailView):
     """Shoppable product page. Directory product pages live in the products app."""
 
     model = Product
@@ -207,7 +208,7 @@ class MarketplaceProductDetailView(DetailView):
             "offers": offers,
         }
         if product.short_description or product.description:
-            data["description"] = product.short_description or product.description
+            data["description"] = product.short_description or product.description_text
         if product.brand_name or product.business_id:
             data["brand"] = {
                 "@type": "Brand",
@@ -274,7 +275,6 @@ class MarketplaceProductDetailView(DetailView):
                     "label": variant.label,
                     "price": str(variant.offer.price),
                     "sizeDisplay": variant.size_display,
-                    "packaging": variant.packaging,
                     "sku": variant.inventory.sku,
                     "barcode": variant.inventory.barcode,
                     "stockMode": variant.offer.stock_mode,
@@ -348,6 +348,7 @@ def _parse_sync_body(request):
 @require_POST
 def cart_sync(request):
     """Sync localStorage cart snapshot to cart sessions and analytics."""
+    require_cart_enabled()
     body = _parse_sync_body(request)
     token = body.get("token")
     items = body.get("items")

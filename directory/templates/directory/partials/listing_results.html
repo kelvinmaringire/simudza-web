@@ -96,11 +96,19 @@
         </div>
     {% endif %}
 {% else %}
-    <div class="py-16 text-center text-base-content/60">
-        {% if q or filter_qs %}
-            No products match these filters.
-        {% else %}
-            No products in the directory yet.
-        {% endif %}
+    <div class="py-16 text-center">
+        <p class="text-base-content/60">
+            {% if filters_active %}
+                No products match these filters.
+            {% else %}
+                No products in the directory yet.
+            {% endif %}
+        </p>
+        <p class="mt-1 text-sm text-base-content/50">Looking for something we don’t list yet?</p>
+        {# Plain link: this partial renders inside the page-wide filter GET form. #}
+        <a
+            href="{% url 'directory:request' %}{% if q %}?name={{ q|urlencode }}{% endif %}"
+            class="btn btn-primary btn-sm mt-4"
+        >Request a product</a>
     </div>
 {% endif %}

@@ -5,7 +5,7 @@ from django.test import TestCase
 
 from businesses.models import Business, save_business_with_unique_slug
 from categories.models import Category
-from products.forms import save_product_with_unique_slug
+from products.services import save_product_with_unique_slug
 from products.models import Product
 from simudza.utils import slugs
 

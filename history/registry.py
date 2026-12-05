@@ -61,7 +61,6 @@ TRACKED_FIELDS = {
         "name",
         "size_value",
         "size_unit",
-        "packaging",
     ],
     "marketplace.VariantOffer": [
         "price",
@@ -88,6 +87,11 @@ TRACKED_FIELDS = {
     "reviews.BusinessReview": [
         "status",
         "is_published",
+        "resolved_at",
+    ],
+    "directory.ProductRequest": [
+        "status",
+        "staff_notes",
         "resolved_at",
     ],
     "duplicates.DuplicateFlag": [

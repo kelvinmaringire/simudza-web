@@ -17,6 +17,7 @@ ISSUE_LABELS = {
     "missing_manufacturer": "Missing manufacturer",
     "missing_category": "Missing category",
     "missing_image": "Missing image",
+    "missing_variant_image": "Variant missing image",
     "verification_expired": "Verification expired",
     "duplicate_suspected": "Duplicate suspected",
     "customer_reported": "Customer reported outdated information",
@@ -31,7 +32,7 @@ BUSINESS_QUALITY_FIELDS = ("is_active", "email", "phone", "website", "verified_a
 
 REFRESH_BATCH_SIZE = 500
 
-MAX_SCORE = 9
+MAX_SCORE = 10
 
 
 @dataclass(frozen=True)
@@ -66,14 +67,17 @@ def evaluate_product(
     category_ok = category.is_active
     has_description = bool(
         (product.short_description and product.short_description.strip())
-        or (product.description and product.description.strip())
+        or product.description_text
     )
+    variants = _variants(product)
+    variants_missing_images = [v for v in variants if not _variant_has_image(v)]
+    variant_images_ok = not variants_missing_images
+
     has_image = product.image_id is not None
     if not has_image:
-        try:
-            has_image = product.images.exists()
-        except Exception:
-            pass
+        has_image = bool(_gallery_images(product)) or len(variants) > len(
+            variants_missing_images
+        )
 
     contact_ok = is_contactable(business)
     verified_at = older_verified_at(product.verified_at, business.verified_at)
@@ -92,6 +96,7 @@ def evaluate_product(
         Check("category", "Category", category_ok),
         Check("description", "Description", has_description),
         Check("image", "Image", has_image),
+        Check("variant_images", "Variant images", variant_images_ok),
         Check("contact", "Contact information", contact_ok),
         Check("verification_date", "Verification date", verification_ok),
         Check("website", "Website", has_website),
@@ -105,6 +110,8 @@ def evaluate_product(
         issues.append("missing_category")
     if not has_image:
         issues.append("missing_image")
+    if not variant_images_ok:
+        issues.append("missing_variant_image")
     if not verification_ok:
         issues.append("verification_expired")
     if duplicate_ids is None:
@@ -121,6 +128,29 @@ def evaluate_product(
         issues=sorted(set(issues)),
         score=score,
     )
+
+
+def _variants(product):
+    """The product's variants, using a prefetch when the caller provided one."""
+    try:
+        return list(product.variants.all())
+    except Exception:
+        return []
+
+
+def _gallery_images(product):
+    try:
+        return list(product.images.all())
+    except Exception:
+        return []
+
+
+def _variant_has_image(variant):
+    """A variant counts as illustrated only by its own image, not the product's."""
+    try:
+        return bool(variant.images.all())
+    except Exception:
+        return False
 
 
 def _product_ids_with_open_duplicates(product_ids) -> set[int]:
@@ -168,7 +198,7 @@ def refresh_product_quality(product_or_qs, *, batch_size=REFRESH_BATCH_SIZE):
     qs = (
         qs.order_by("pk")
         .select_related("business", "category")
-        .prefetch_related("images")
+        .prefetch_related("images", "variants__images")
     )
     now = tz.now()
     last_pk = 0

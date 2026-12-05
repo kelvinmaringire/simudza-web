@@ -28,11 +28,11 @@
             <div class="card-body gap-4 p-4 sm:p-6">
                 <legend class="text-base font-semibold">Company details</legend>
                 <div class="grid gap-4 sm:grid-cols-2">
-                    {% include "businesses/partials/form_field.html" with field=form.name label="Company name" %}
-                    {% include "businesses/partials/form_field.html" with field=form.business_type %}
+                    {% include "partials/form_field.html" with field=form.name label="Company name" %}
+                    {% include "partials/form_field.html" with field=form.business_type %}
                 </div>
-                {% include "businesses/partials/form_field.html" with field=form.description label="Description" %}
-                {% include "businesses/partials/form_field.html" with field=form.logo_upload label="Logo" %}
+                {% include "partials/form_field.html" with field=form.description label="Description" %}
+                {% include "partials/form_field.html" with field=form.logo_upload label="Logo" %}
             </div>
         </fieldset>
 
@@ -40,12 +40,12 @@
             <div class="card-body gap-4 p-4 sm:p-6">
                 <legend class="text-base font-semibold">Contact &amp; location</legend>
                 <div class="grid gap-4 sm:grid-cols-2">
-                    {% include "businesses/partials/form_field.html" with field=form.email %}
-                    {% include "businesses/partials/form_field.html" with field=form.phone %}
-                    {% include "businesses/partials/form_field.html" with field=form.website %}
-                    {% include "businesses/partials/form_field.html" with field=form.town_or_city label="Town / city" %}
+                    {% include "partials/form_field.html" with field=form.email %}
+                    {% include "partials/form_field.html" with field=form.phone %}
+                    {% include "partials/form_field.html" with field=form.website %}
+                    {% include "partials/form_field.html" with field=form.town_or_city label="Town / city" %}
                 </div>
-                {% include "businesses/partials/form_field.html" with field=form.address %}
+                {% include "partials/form_field.html" with field=form.address %}
             </div>
         </fieldset>
 

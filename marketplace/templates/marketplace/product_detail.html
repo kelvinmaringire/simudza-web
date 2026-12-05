@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load wagtailimages_tags %}
+{% load wagtailcore_tags wagtailimages_tags %}
 
 {% block title %}{{ product.name }}{% endblock %}
 
@@ -303,6 +303,7 @@
                 <p class="mt-4 max-w-prose text-[0.95rem] leading-relaxed text-base-content/75">{{ product.short_description }}</p>
             {% endif %}
 
+            {% if marketplace_cart_enabled %}
             <div class="mp-buy" x-ref="buyActions">
                 {# Already in cart — same quantity controls as the main cart drawer #}
                 <template x-if="selected && Number(selected.maxQty) > 0 && inCart > 0">
@@ -384,17 +385,25 @@
                 <template x-if="!selected || Number(selected.maxQty) === 0">
                     <div>
                         <button type="button" class="btn btn-lg btn-disabled w-full rounded-full" disabled>Out of stock</button>
-                        {% if business.email or business.phone %}
+                        {% if business.email or business.primary_phone %}
                             <p class="mp-buy__note">
                                 Ask the maker about restocks:
-                                {% if business.phone %}<a href="tel:{{ business.phone }}" class="link link-primary">{{ business.phone }}</a>{% endif %}
-                                {% if business.phone and business.email %}·{% endif %}
+                                {% if business.primary_phone %}<a href="tel:{{ business.primary_phone.e164 }}" class="link link-primary">{{ business.primary_phone.display }}</a>{% endif %}
+                                {% if business.primary_phone and business.email %}·{% endif %}
                                 {% if business.email %}<a href="mailto:{{ business.email }}?subject={{ product.name|urlencode }}" class="link link-primary">Email</a>{% endif %}
                             </p>
                         {% endif %}
                     </div>
                 </template>
             </div>
+            {% else %}
+            <div class="mp-buy">
+                <p class="alert alert-soft alert-warning text-sm" role="status">
+                    Online ordering is paused. This product is still listed, but it
+                    cannot be added to a cart right now.
+                </p>
+            </div>
+            {% endif %}
 
             {% if business %}
                 <a href="{{ business.get_absolute_url }}" class="mp-seller">
@@ -427,7 +436,7 @@
             <section class="lg:col-span-7" aria-labelledby="product-about">
                 <h2 id="product-about" class="mp-section-title">About this product</h2>
                 <div class="prose mt-3 max-w-none text-[0.95rem] leading-relaxed text-base-content/75">
-                    {{ product.description|linebreaks }}
+                    {{ product.description|richtext }}
                 </div>
             </section>
         {% endif %}
@@ -450,9 +459,6 @@
                 </div>
                 <template x-if="selected && selected.sizeDisplay">
                     <div><dt>Size</dt><dd x-text="selected.sizeDisplay"></dd></div>
-                </template>
-                <template x-if="selected && selected.packaging">
-                    <div><dt>Packaging</dt><dd x-text="selected.packaging"></dd></div>
                 </template>
                 <template x-if="selected && selected.sku">
                     <div><dt>SKU</dt><dd x-text="selected.sku"></dd></div>
@@ -480,6 +486,7 @@
         </section>
     {% endif %}
 
+    {% if marketplace_cart_enabled %}
     {# Mobile sticky bar — hidden while the main cart drawer is open #}
     <div
         class="mp-sticky-bar lg:hidden"
@@ -516,6 +523,7 @@
             Add to cart
         </button>
     </div>
+    {% endif %}
 </article>
 {% endblock %}
 

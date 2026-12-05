@@ -7,6 +7,7 @@
         </a>
     </div>
     <div class="navbar-end gap-1">
+        {% if marketplace_cart_enabled %}
         <div class="indicator" x-data>
             <span
                 class="indicator-item badge badge-success badge-sm font-bold"
@@ -24,6 +25,7 @@
                 </svg>
             </label>
         </div>
+        {% endif %}
         <label class="btn btn-ghost btn-circle swap swap-rotate">
             <input type="checkbox" class="theme-controller" value="dark" aria-label="Toggle dark theme" />
             <svg class="swap-off h-6 w-6 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">

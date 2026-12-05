@@ -26,8 +26,11 @@ from wagtail.images import get_image_model
 from wagtail.models import Orderable, Page
 
 from simudza.utils.admin_grid import GridRow
+from simudza.utils.numbers import plain_decimal
+from simudza.utils.richtext import richtext_to_text
 
 from .streams import ProductClassificationStreamBlock
+from .widgets import PlainDecimalInput
 
 
 def product_served_q(prefix=""):
@@ -119,8 +122,18 @@ class Product(ClusterableModel):
         blank=True,
     )
 
-    description = models.TextField(
+    description = RichTextField(
         blank=True,
+        features=[
+            "h3",
+            "h4",
+            "bold",
+            "italic",
+            "ol",
+            "ul",
+            "link",
+            "hr",
+        ],
     )
 
     category = models.ForeignKey(
@@ -233,6 +246,11 @@ class Product(ClusterableModel):
         return self.name
 
     @property
+    def description_text(self):
+        """The description as plain text, for metadata, exports and checks."""
+        return richtext_to_text(self.description)
+
+    @property
     def effective_verified_at(self):
         business_at = None
         if self.business_id:
@@ -310,12 +328,6 @@ class ProductVariant(ClusterableModel, Orderable):
         blank=True,
     )
 
-    packaging = models.CharField(
-        max_length=200,
-        blank=True,
-        help_text='e.g. "PET bottle", "Can".',
-    )
-
     created_at = models.DateTimeField(
         auto_now_add=True,
     )
@@ -325,8 +337,13 @@ class ProductVariant(ClusterableModel, Orderable):
     )
 
     panels = [
-        GridRow([FieldPanel("name"), FieldPanel("packaging")]),
-        GridRow([FieldPanel("size_value"), FieldPanel("size_unit")]),
+        FieldPanel("name"),
+        GridRow(
+            [
+                FieldPanel("size_value", widget=PlainDecimalInput),
+                FieldPanel("size_unit"),
+            ]
+        ),
         InlinePanel("images", label="Variant image"),
     ]
 
@@ -347,9 +364,7 @@ class ProductVariant(ClusterableModel, Orderable):
     def size_display(self):
         if not self.size_value and not self.size_unit:
             return ""
-        value = ""
-        if self.size_value is not None:
-            value = format(self.size_value, "f").rstrip("0").rstrip(".")
+        value = plain_decimal(self.size_value)
         unit = self.size_unit or ""
         return f"{value} {unit}".strip()
 
@@ -371,7 +386,19 @@ class ProductVariant(ClusterableModel, Orderable):
         return None
 
 
-class ProductVariantImage(Orderable):
+class GalleryImageAlt:
+    """Alt text for a gallery row: the stored value, else the image's own title."""
+
+    @property
+    def alt(self):
+        if self.alt_text:
+            return self.alt_text
+        if self.image_id:
+            return self.image.title
+        return ""
+
+
+class ProductVariantImage(GalleryImageAlt, Orderable):
     variant = ParentalKey(
         ProductVariant,
         on_delete=models.CASCADE,
@@ -391,14 +418,13 @@ class ProductVariantImage(Orderable):
 
     panels = [
         FieldPanel("image"),
-        FieldPanel("alt_text"),
     ]
 
     class Meta(Orderable.Meta):
         pass
 
 
-class ProductImage(Orderable):
+class ProductImage(GalleryImageAlt, Orderable):
     product = ParentalKey(
         Product,
         on_delete=models.CASCADE,
@@ -418,7 +444,6 @@ class ProductImage(Orderable):
 
     panels = [
         FieldPanel("image"),
-        FieldPanel("alt_text"),
     ]
 
     class Meta(Orderable.Meta):
@@ -426,11 +451,8 @@ class ProductImage(Orderable):
 
     @property
     def label(self):
-        if self.alt_text:
-            return self.alt_text
-        if self.image_id:
-            return self.image.title
-        return ""
+        """Title shown on the collapsed gallery row."""
+        return self.alt
 
 
 class ProductVideo(VideoLink):

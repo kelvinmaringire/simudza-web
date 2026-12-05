@@ -6,6 +6,8 @@ from categories.models import Category
 from inventory.services import inventory_for_variant
 from marketplace.offers import price_for_variant
 from products.models import Product
+from products.widgets import PlainDecimalInput
+from simudza.utils.richtext import richtext_to_text
 
 from .models import Business, save_business_with_unique_slug, unique_business_slug
 from .services import owner_save_company, owner_save_product
@@ -165,6 +167,8 @@ class OwnerCompanyForm(forms.ModelForm):
         self.editing_business = business
         instance = business if business is not None else Business()
         super().__init__(*args, instance=instance, **kwargs)
+        # The public form keeps a plain textarea, so show the words, not the markup.
+        self.initial["description"] = richtext_to_text(self.instance.description)
         _style_fields(self)
         self.fields["name"].required = True
         self.fields["business_type"].required = True
@@ -200,7 +204,12 @@ class OwnerProductForm(forms.Form):
     brand_name = forms.CharField(max_length=200, required=False)
     sku = forms.CharField(max_length=100, required=False)
     barcode = forms.CharField(max_length=100, required=False)
-    size_value = forms.DecimalField(max_digits=10, decimal_places=2, required=False)
+    size_value = forms.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        required=False,
+        widget=PlainDecimalInput,
+    )
     size_unit = forms.CharField(max_length=30, required=False)
     price = forms.DecimalField(max_digits=10, decimal_places=2, required=False)
     image_upload = forms.ImageField(required=False, label="Product image")
@@ -220,7 +229,7 @@ class OwnerProductForm(forms.Form):
             self.fields["business"].initial = product.business_id
             self.fields["name"].initial = product.name
             self.fields["short_description"].initial = product.short_description
-            self.fields["description"].initial = product.description
+            self.fields["description"].initial = richtext_to_text(product.description)
             self.fields["category"].initial = product.category_id
             self.fields["origin_type"].initial = product.origin_type
             self.fields["brand_name"].initial = product.brand_name

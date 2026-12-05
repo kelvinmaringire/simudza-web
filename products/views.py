@@ -1,7 +1,7 @@
 from django.db.models import Prefetch, Q
 from django.views.generic import DetailView
 
-from marketplace.offers import product_has_sellable_variants
+from marketplace.offers import product_is_shoppable
 
 from .models import Product, ProductImage, ProductVariantImage
 
@@ -47,12 +47,12 @@ def build_gallery(product, variants):
         for item in variant.images.all():
             add(
                 item.image,
-                item.alt_text or f"{product.name} — {variant.label}",
+                item.alt or f"{product.name} — {variant.label}",
                 variant_id=variant.pk,
             )
     add(product.image, product.name, variant_id=None)
     for item in product.images.all():
-        add(item.image, item.alt_text or product.name, variant_id=None)
+        add(item.image, item.alt or product.name, variant_id=None)
     return gallery
 
 
@@ -159,7 +159,7 @@ class ProductDetailView(ProductQuerysetMixin, DetailView):
         product = self.object
         context.update(self.get_variant_context(product))
         context["business"] = product.business
-        context["in_marketplace"] = product_has_sellable_variants(product)
+        context["in_marketplace"] = product_is_shoppable(product)
         context["videos"] = list(product.videos.all())
         context["related_products"] = self.get_related_products(product)
         return context

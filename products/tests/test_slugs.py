@@ -3,7 +3,9 @@ from django.test import TestCase
 
 from businesses.models import Business
 from categories.models import Category
-from products.forms import ProductForm, unique_product_slug
+from products.forms import ProductForm
+from simudza.tests.helpers import draftail_value
+from products.services import unique_product_slug
 from products.models import Product
 
 
@@ -69,7 +71,7 @@ class ProductSlugStabilityTests(TestCase):
             "business": self.business.pk,
             "name": "Original Name",
             "short_description": "",
-            "description": "",
+            "description": draftail_value(),
             "category": self.category.pk,
             "origin_type": Product.OriginType.MADE_IN_ZIMBABWE,
             "brand_name": "",

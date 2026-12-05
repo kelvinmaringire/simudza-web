@@ -5,6 +5,7 @@ from django.db.models import Count, Max, Min
 
 from products.models import ProductVariant
 
+from .availability import are_product_marketplace_links_enabled
 from .models import VariantOffer, sellable_variant_q
 
 
@@ -47,3 +48,13 @@ def with_sellable_variants(product_queryset):
 
 def product_has_sellable_variants(product):
     return sellable_variants().filter(product=product).exists()
+
+
+def product_is_shoppable(product):
+    """
+    Whether to surface marketplace entry points for this product: shop links
+    must be switched on and the product must have something on sale.
+    """
+    return are_product_marketplace_links_enabled() and product_has_sellable_variants(
+        product
+    )

@@ -9,10 +9,26 @@ from businesses.models import Business
 from categories.models import Category
 from duplicates.models import DuplicateFlag
 from marketplace.tests.helpers import add_sellable_variant
-from products.models import Product
+from products.models import Product, ProductVariantImage
 from products.quality import evaluate_product, refresh_product_quality
 from products.services import upsert_default_variant
 from reviews.models import ProductReview, ReportReason, ReportStatus
+
+
+
+
+def _test_image(name):
+    """A tiny stored Wagtail image, for checks that only care that one exists."""
+    from io import BytesIO
+
+    from django.core.files.images import ImageFile
+    from PIL import Image as PILImage
+    from wagtail.images.models import Image
+
+    buffer = BytesIO()
+    PILImage.new("RGB", (8, 8), (120, 120, 120)).save(buffer, format="PNG")
+    buffer.seek(0)
+    return Image.objects.create(title=name, file=ImageFile(buffer, name=f"{name}.png"))
 
 
 class ProductQualityTests(TestCase):
@@ -46,8 +62,28 @@ class ProductQualityTests(TestCase):
         product = self._product()
         report = evaluate_product(product)
         self.assertEqual(report.score, 8)
-        self.assertEqual(report.max_score, 9)
+        self.assertEqual(report.max_score, 10)
         self.assertIn("missing_image", report.issues)
+
+    def test_variant_without_its_own_image_lowers_score_and_adds_issue(self):
+        product = self._product()
+        report = evaluate_product(product)
+        check = next(c for c in report.checks if c.code == "variant_images")
+        self.assertFalse(check.passed)
+        self.assertIn("missing_variant_image", report.issues)
+
+    def test_variant_image_satisfies_both_image_checks(self):
+        product = self._product()
+        ProductVariantImage.objects.create(
+            variant=product.variants.first(),
+            image=_test_image("variant"),
+        )
+        report = evaluate_product(product)
+        passed = {c.code for c in report.checks if c.passed}
+        self.assertIn("variant_images", passed)
+        self.assertIn("image", passed)
+        self.assertNotIn("missing_variant_image", report.issues)
+        self.assertNotIn("missing_image", report.issues)
 
     def test_price_is_not_a_catalog_quality_check(self):
         product = self._product()
@@ -193,8 +229,9 @@ class ProductQualitySignalTests(TestCase):
             )
             upsert_default_variant(p)
         qs = Product.objects.filter(category=self.category)
-        # products, images, duplicates, reports, bulk update, empty next batch
-        with self.assertNumQueries(6):
+        # products, images, variants, variant images, duplicates, reports,
+        # bulk update, empty next batch
+        with self.assertNumQueries(8):
             refresh_product_quality(qs)
         self.assertFalse(qs.filter(quality_checked_at__isnull=True).exists())
 

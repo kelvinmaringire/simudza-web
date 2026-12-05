@@ -1,0 +1,11 @@
+<div class="py-10 text-center">
+    <p class="text-lg font-semibold">Thank you</p>
+    <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-base-content/70">
+        Your request was sent to the Simudza team. We use these to decide which products to add
+        to the directory next.
+    </p>
+    <div class="mt-5 flex flex-wrap justify-center gap-2">
+        <a href="{% url 'directory:index' %}" class="btn btn-primary btn-sm">Back to the directory</a>
+        <a href="{% url 'directory:request' %}" class="btn btn-ghost btn-sm">Request another</a>
+    </div>
+</div>

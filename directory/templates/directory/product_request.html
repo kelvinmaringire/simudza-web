@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Request a product{% endblock %}
+
+{% block body_class %}template-directory-request{% endblock %}
+
+{% block content %}
+<div class="mx-auto w-full max-w-2xl px-4 py-8 sm:py-10">
+    <a href="{% url 'directory:index' %}" class="btn btn-ghost btn-sm mb-4 -ml-2">← Back to the directory</a>
+
+    <header class="mb-5">
+        <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">Request a product</h1>
+        <p class="mt-2 text-sm leading-relaxed text-base-content/70">
+            Looking for a Zimbabwean product that isn’t listed yet? Tell us what it is and our
+            team will try to track it down and add it to the directory.
+        </p>
+    </header>
+
+    {# HTMX swaps this panel: the form partial on error, the thanks partial on success. #}
+    <div id="product-request-panel">
+        {% if submitted %}
+            {% include "directory/partials/request_thanks.html" %}
+        {% else %}
+            {% include "directory/partials/request_form.html" %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

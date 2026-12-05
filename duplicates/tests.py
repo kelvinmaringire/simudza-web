@@ -5,7 +5,7 @@ from django.urls import reverse
 from businesses.models import Business
 from categories.models import Category
 from inventory.models import Inventory
-from products.forms import unique_product_slug
+from products.services import unique_product_slug
 from products.models import Product
 from marketplace.tests.helpers import add_sellable_variant
 

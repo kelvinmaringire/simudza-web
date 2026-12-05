@@ -94,6 +94,19 @@
                                 </svg>
                             </button>
                         </div>
+                        {# Plain link, not a button: the whole page is one GET filter form. #}
+                        <a
+                            href="{% url 'directory:request' %}"
+                            class="btn btn-ghost btn-sm shrink-0"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" x2="12" y1="8" y2="16"></line>
+                                <line x1="8" x2="16" y1="12" y2="12"></line>
+                            </svg>
+                            <span class="hidden sm:inline">Request a product</span>
+                            <span class="sr-only sm:hidden">Request a product</span>
+                        </a>
                         <label
                             for="directory-drawer"
                             class="btn btn-outline btn-sm drawer-button ml-auto shrink-0 sm:ml-0 lg:hidden"

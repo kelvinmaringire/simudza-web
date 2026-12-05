@@ -41,6 +41,42 @@ class CompactTaxRateInput(NumberInput):
 class MarketplaceSettings(BaseGenericSetting):
     """Site-wide marketplace checkout settings (Wagtail Settings)."""
 
+    marketplace_enabled = models.BooleanField(
+        "Marketplace enabled",
+        default=True,
+        help_text=(
+            "Master switch. When off, the marketplace, cart, checkout and every "
+            "marketplace link on the site are hidden and its pages return 404. "
+            "Orders already placed and payments in flight are unaffected."
+        ),
+    )
+    cart_enabled = models.BooleanField(
+        default=True,
+        help_text=(
+            "When off, the cart button, cart drawer and add-to-cart controls are "
+            "hidden and checkout is unavailable. Products stay browsable."
+        ),
+    )
+    checkout_enabled = models.BooleanField(
+        default=True,
+        help_text=(
+            "When off, customers can still browse and fill a cart but cannot "
+            "check out. Payments already started still complete."
+        ),
+    )
+    nav_link_enabled = models.BooleanField(
+        "Show in site navigation",
+        default=True,
+        help_text="When off, the Marketplace entry is removed from the bottom dock.",
+    )
+    product_links_enabled = models.BooleanField(
+        "Show shop links on product pages",
+        default=True,
+        help_text=(
+            "When off, directory product pages no longer show the "
+            "“Shop this product” callout."
+        ),
+    )
     currency = models.CharField(
         max_length=3,
         choices=MarketplaceCurrency.choices,
@@ -83,6 +119,24 @@ class MarketplaceSettings(BaseGenericSetting):
     )
 
     panels = [
+        GridPanel(
+            [
+                GridRow(
+                    [
+                        FieldPanel("marketplace_enabled"),
+                        FieldPanel("nav_link_enabled"),
+                    ]
+                ),
+                GridRow(
+                    [
+                        FieldPanel("cart_enabled"),
+                        FieldPanel("checkout_enabled"),
+                    ]
+                ),
+                FieldPanel("product_links_enabled"),
+            ],
+            heading="Availability",
+        ),
         GridPanel(
             [
                 GridRow(

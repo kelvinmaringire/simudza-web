@@ -100,7 +100,9 @@
         <div class="card-body items-center gap-3 py-10 text-center">
             <p class="font-medium">No orders yet</p>
             <p class="text-sm text-base-content/60">When you complete a purchase, it will show up here.</p>
+            {% if marketplace_enabled %}
             <a href="{% url 'marketplace:index' %}" class="btn btn-primary btn-sm mt-2">Shop marketplace</a>
+            {% endif %}
         </div>
     </div>
     {% endif %}

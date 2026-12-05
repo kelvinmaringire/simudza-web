@@ -313,6 +313,44 @@
             </tbody>
         </table>
     </div>
+
+    <div class="mt-6 overflow-x-auto rounded-box border border-base-300 bg-base-100 shadow-sm">
+        <div class="border-base-300 flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
+            <div>
+                <h3 class="text-base font-semibold">Product requests from visitors</h3>
+                <p class="text-xs text-base-content/60">Products people searched for and could not find — add the ones worth listing.</p>
+            </div>
+            <span class="badge badge-sm {% if open_product_request_count %}badge-warning{% else %}badge-ghost{% endif %}">
+                {{ open_product_request_count }}
+            </span>
+        </div>
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Requested by</th>
+                    <th>Date</th>
+                    <th class="text-right">Admin</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in open_product_requests %}
+                    <tr>
+                        <td class="font-medium">{{ row.product_name }}</td>
+                        <td class="text-sm text-base-content/70">{{ row.category_name|default:"—" }}</td>
+                        <td class="text-sm text-base-content/70">{{ row.requester }}</td>
+                        <td class="text-xs whitespace-nowrap text-base-content/60">{{ row.created_at|date:"j M Y" }}</td>
+                        <td class="text-right">
+                            <a href="{{ row.admin_url }}" class="btn btn-ghost btn-xs">Open in admin</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5" class="text-center text-sm text-base-content/60">No open product requests.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
     </div>
     </details>
 </section>

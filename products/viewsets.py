@@ -184,7 +184,7 @@ class ProductViewSet(
             CollapsedInlinePanel(
                 "variants",
                 label="Variant",
-                help_text="Optional. Add variants only for different flavours, sizes or packaging.",
+                help_text="Optional. Add variants only for different flavours or sizes.",
             ),
             GridPanel(
                 [
