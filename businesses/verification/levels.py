@@ -127,6 +127,14 @@ def level_legend():
     ]
 
 
+def parse_level(value) -> Optional[VerificationLevel]:
+    """Public filter input -> a VerificationLevel, or None for blank/unknown."""
+    try:
+        return VerificationLevel((value or "").strip())
+    except ValueError:
+        return None
+
+
 def is_trusted_level(level: str) -> bool:
     try:
         return VerificationLevel(level) in TRUSTED_LEVELS

@@ -3,7 +3,10 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.generic import DetailView, FormView, ListView
 
+from businesses.verification.levels import level_legend, parse_level
+from home.models import product_types_visible, verification_levels_visible
 from products.models import product_searchable_q, product_served_q
+from seo.meta import listing_meta
 from simudza.utils.throttle import client_ip, is_throttled, record_throttle
 
 from .filters import DirectoryListingFilter, build_directory_category_tree
@@ -15,9 +18,8 @@ from .services import create_product_request
 FILTER_PARAM_NAMES = (
     "q",
     "category",
-    "town_or_city",
     "origin_type",
-    "verified",
+    "verification_level",
 )
 
 SORT_OPTIONS = (
@@ -45,10 +47,18 @@ class DirectoryListingQuerysetMixin:
     def get_filterset(self):
         if not hasattr(self, "_filterset"):
             self._filterset = DirectoryListingFilter(
-                self.request.GET or None,
+                self.get_filter_data() or None,
                 queryset=self.get_base_queryset(),
             )
         return self._filterset
+
+    def get_filter_data(self):
+        data = self.request.GET.copy()
+        if not verification_levels_visible(self.request):
+            data.pop("verification_level", None)
+        if not product_types_visible(self.request):
+            data.pop("origin_type", None)
+        return data
 
     def get_base_queryset(self):
         return (
@@ -85,8 +95,9 @@ class DirectoryListingQuerysetMixin:
         return self.request.GET.get("category", "")
 
     def filters_are_active(self):
+        data = self.get_filter_data()
         for name in FILTER_PARAM_NAMES:
-            if self.request.GET.get(name, "").strip():
+            if data.get(name, "").strip():
                 return True
         return False
 
@@ -100,6 +111,9 @@ class DirectoryListingQuerysetMixin:
         context["selected_category"] = selected_category
         context["category_tree"] = build_directory_category_tree(selected_category)
         context["filters_active"] = self.filters_are_active()
+        context["verification_levels"] = level_legend()
+        selected_level = parse_level(self.get_filter_data().get("verification_level"))
+        context["selected_verification_level"] = selected_level.value if selected_level else ""
         context["sort"] = self.get_sort_key()
         context["sort_options"] = SORT_OPTIONS
         context["directory_page"] = DirectoryPage.objects.live().public().first()
@@ -110,6 +124,18 @@ class DirectoryIndexView(DirectoryListingQuerysetMixin, ListView):
     model = DirectoryListing
     context_object_name = "listings"
     template_name = "directory/directory_page.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page_meta"] = listing_meta(
+            self.request,
+            title="Product directory",
+            description=(
+                "Browse Zimbabwean products by category, origin and "
+                "verification level on the Simudza registry."
+            ),
+        )
+        return context
 
 
 class DirectoryResultsView(DirectoryListingQuerysetMixin, ListView):

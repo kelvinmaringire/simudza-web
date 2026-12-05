@@ -5,6 +5,11 @@ echo "Starting simudza..."
 
 python manage.py migrate --noinput
 
+# Keep the Wagtail Site row pointing at the host this deployment is served on;
+# migrations seed it as "localhost". Idempotent, so it is a no-op once correct.
+echo "Pointing the default Wagtail site at ${WAGTAILADMIN_BASE_URL:-this host}..."
+python manage.py set_default_site
+
 echo "Collecting static files..."
 python manage.py collectstatic --noinput
 

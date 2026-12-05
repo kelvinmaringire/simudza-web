@@ -2,6 +2,7 @@ from django.db.models import Prefetch, Q
 from django.views.generic import DetailView
 
 from marketplace.offers import product_is_shoppable
+from seo.meta import product_meta
 
 from .models import Product, ProductImage, ProductVariantImage
 
@@ -162,4 +163,5 @@ class ProductDetailView(ProductQuerysetMixin, DetailView):
         context["in_marketplace"] = product_is_shoppable(product)
         context["videos"] = list(product.videos.all())
         context["related_products"] = self.get_related_products(product)
+        context["page_meta"] = product_meta(product, self.request)
         return context

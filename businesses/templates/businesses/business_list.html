@@ -18,7 +18,7 @@
     x-data="{ clearActive: {{ filters_active|yesno:'true,false' }} }"
     @change="
         const data = new FormData($el);
-        clearActive = ['q', 'business_type', 'town_or_city', 'verified'].some(function (key) {
+        clearActive = ['q', 'business_type', 'verification_level'].some(function (key) {
             return data.getAll(key).some(function (value) {
                 return String(value).trim() !== '';
             });
@@ -26,7 +26,7 @@
     "
     @input="
         const data = new FormData($el);
-        clearActive = ['q', 'business_type', 'town_or_city', 'verified'].some(function (key) {
+        clearActive = ['q', 'business_type', 'verification_level'].some(function (key) {
             return data.getAll(key).some(function (value) {
                 return String(value).trim() !== '';
             });

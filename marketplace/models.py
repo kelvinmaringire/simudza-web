@@ -543,3 +543,7 @@ class MarketplacePage(Page):
 
         require_marketplace_enabled()
         return redirect("marketplace:index", permanent=False)
+
+    def get_sitemap_urls(self, request=None):
+        # Redirect-only, like DirectoryPage: the sitemap lists /marketplace/.
+        return []

@@ -55,76 +55,7 @@
     </div>
 </div>
 
-<div
-    class="form-control w-full"
-    x-data="{ townsOpen: false }"
->
-    <span class="label py-1"><span class="label-text text-xs">Town / city</span></span>
-
-    <div class="bg-base-100 border-base-300 w-full rounded-box border">
-        <button
-            type="button"
-            class="hover:bg-base-200 flex w-full items-center justify-between gap-2 rounded-box px-3 py-2 text-left text-sm font-medium"
-            @click="townsOpen = !townsOpen"
-            :aria-expanded="townsOpen.toString()"
-            aria-controls="directory-town-list"
-        >
-            <span>All Towns / Cities</span>
-            <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-                class="h-4 w-4 shrink-0 text-base-content/70 transition-transform duration-150"
-                :class="{ 'rotate-90': townsOpen }"
-                aria-hidden="true"
-            >
-                <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 0 1 .02-1.06L11.168 10 7.23 6.29a.75.75 0 1 1 1.04-1.08l4.5 4.25a.75.75 0 0 1 0 1.08l-4.5 4.25a.75.75 0 0 1-1.06-.02Z" clip-rule="evenodd" />
-            </svg>
-        </button>
-
-        <div
-            id="directory-town-list"
-            x-show="townsOpen"
-            x-cloak
-            class="border-base-300 border-t px-2 py-2"
-        >
-            <ul class="flex w-full flex-col gap-0.5 p-0">
-                <li class="px-1">
-                    <label class="hover:bg-base-200 flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5">
-                        <input
-                            type="radio"
-                            name="{{ filterset.form.town_or_city.name }}"
-                            value=""
-                            class="radio radio-xs directory-filter-radio"
-                            {% if not filterset.form.town_or_city.value %}checked{% endif %}
-                        />
-                        <span class="text-sm font-medium">All towns / cities</span>
-                    </label>
-                </li>
-
-                {% for value, label in filterset.form.town_or_city.field.choices %}
-                    {% if value %}
-                        <li class="px-1">
-                            <label class="hover:bg-base-200 flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5">
-                                <input
-                                    type="radio"
-                                    name="{{ filterset.form.town_or_city.name }}"
-                                    value="{{ value }}"
-                                    class="radio radio-xs directory-filter-radio"
-                                    {% if filterset.form.town_or_city.value|stringformat:"s" == value|stringformat:"s" %}checked{% endif %}
-                                />
-                                <span class="truncate text-sm">{{ label }}</span>
-                            </label>
-                        </li>
-                    {% endif %}
-                {% empty %}
-                    <li class="px-3 py-2 text-sm text-base-content/60">No towns / cities yet</li>
-                {% endfor %}
-            </ul>
-        </div>
-    </div>
-</div>
-
+{% if show_product_types %}
 <div
     class="form-control w-full"
     x-data="{ originOpen: false }"
@@ -194,19 +125,75 @@
         </div>
     </div>
 </div>
+{% endif %}
 
-<div class="form-control w-full gap-2">
-    <label class="label cursor-pointer justify-start gap-2 py-1">
-        <input
-            type="checkbox"
-            name="{{ filterset.form.verified.name }}"
-            value="true"
-            class="checkbox checkbox-xs"
-            {% if filterset.form.verified.value %}checked{% endif %}
-        />
-        <span class="label-text text-sm">Verified only</span>
-    </label>
+{% if show_verification_levels %}
+<div
+    class="form-control w-full"
+    x-data="{ levelsOpen: false }"
+>
+    <span class="label py-1"><span class="label-text text-xs">Verification level</span></span>
+
+    <div class="bg-base-100 border-base-300 w-full rounded-box border">
+        <button
+            type="button"
+            class="hover:bg-base-200 flex w-full items-center justify-between gap-2 rounded-box px-3 py-2 text-left text-sm font-medium"
+            @click="levelsOpen = !levelsOpen"
+            :aria-expanded="levelsOpen.toString()"
+            aria-controls="directory-level-list"
+        >
+            <span>All verification levels</span>
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                class="h-4 w-4 shrink-0 text-base-content/70 transition-transform duration-150"
+                :class="{ 'rotate-90': levelsOpen }"
+                aria-hidden="true"
+            >
+                <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 0 1 .02-1.06L11.168 10 7.23 6.29a.75.75 0 1 1 1.04-1.08l4.5 4.25a.75.75 0 0 1 0 1.08l-4.5 4.25a.75.75 0 0 1-1.06-.02Z" clip-rule="evenodd" />
+            </svg>
+        </button>
+
+        <div
+            id="directory-level-list"
+            x-show="levelsOpen"
+            x-cloak
+            class="border-base-300 border-t px-2 py-2"
+        >
+            <ul class="flex w-full flex-col gap-0.5 p-0">
+                <li class="px-1">
+                    <label class="hover:bg-base-200 flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5">
+                        <input
+                            type="radio"
+                            name="verification_level"
+                            value=""
+                            class="radio radio-xs directory-filter-radio"
+                            {% if not selected_verification_level %}checked{% endif %}
+                        />
+                        <span class="text-sm font-medium">All verification levels</span>
+                    </label>
+                </li>
+                {% for meta in verification_levels %}
+                    <li class="px-1">
+                        <label class="hover:bg-base-200 flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5" title="{{ meta.description }}">
+                            <input
+                                type="radio"
+                                name="verification_level"
+                                value="{{ meta.level.value }}"
+                                class="radio radio-xs directory-filter-radio"
+                                {% if selected_verification_level == meta.level.value %}checked{% endif %}
+                            />
+                            <span class="inline-block h-2 w-2 shrink-0 rounded-full {{ meta.dot_class }}" aria-hidden="true"></span>
+                            <span class="truncate text-sm">{{ meta.label }}</span>
+                        </label>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
 </div>
+{% endif %}
 
 <a
     href="{% url 'directory:index' %}"

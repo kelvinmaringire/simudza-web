@@ -63,6 +63,67 @@ Each registry list (Businesses, Products, Categories, Directory, Inventory, Mark
 - **User** import never includes passwords; new users get an unusable password until reset.
 - Importing **orders** or **carts** does not run checkout, payment, or stock workflows — line items appear in export as a read-only `items` column only.
 
+# Site hostname
+
+Wagtail stores the site's own hostname in a database row, which migrations seed
+as plain `localhost`. Left there, every absolute URL built without a request —
+admin notification emails, "view live" links, `page.get_full_url()` — points at
+localhost.
+
+`WAGTAILADMIN_BASE_URL` is the single source for it. It defaults to the first
+real host in `DJANGO_ALLOWED_HOSTS`, so production is right on its own; in
+development set it in `.env`, because the port the browser uses is the one
+docker-compose publishes, not the 8000 the container listens on:
+
+```
+WAGTAILADMIN_BASE_URL=http://localhost:8002
+```
+
+`entrypoint.sh` runs this after `migrate`, so every environment corrects itself
+on restart. It is idempotent and safe to run by hand:
+
+```bash
+docker compose exec -T web python manage.py set_default_site --dry-run
+docker compose exec -T web python manage.py set_default_site
+```
+
+The site's display name (the `- Simudza` in every page title) is filled in only
+when blank, so renaming the site in Wagtail admin sticks. Use
+`--site-name "New Name"` to overwrite it. To point at a host other than
+`WAGTAILADMIN_BASE_URL`, pass `--base-url https://example.com`.
+
+Note the difference from **Settings → SEO and discovery**: this row names the
+*host*, while that panel holds the public-facing *name and description* used in
+link previews, `manifest.json` and `llms.txt`.
+
+# SEO and discovery files
+
+Served by Django at the site root (nginx only answers `/static/` and `/media/`):
+
+| URL | Source |
+|-----|--------|
+| `/sitemap.xml` + `/sitemap-<section>.xml` | Generated. Sections: `pages`, `static`, `businesses`, `products`, `marketplace` |
+| `/robots.txt` | Generated, plus **Extra robots.txt rules** from admin |
+| `/llms.txt`, `/llms-full.txt` | Generated from the registry; the full one is capped and cached for an hour |
+| `/humans.txt` | **humans.txt credits** from admin, plus the technology list |
+| `/manifest.json` | Site name, colours and icons from admin |
+| `/.well-known/security.txt` (and `/security.txt`) | **404 until a security contact is set** in admin |
+| `/ads.txt`, `/app-ads.txt` | **404 until records are pasted** in admin |
+
+Edit the content under **Settings → SEO and discovery** in `/admin/`. The three
+files above that 404 do so on purpose: a security.txt with no contact is
+invalid, and an ads.txt is an assertion about who may sell the site's
+advertising, so an empty one is a claim, not a blank.
+
+The sitemap and `llms-full.txt` list only what `visible_in_search()` lists, so a
+listing that has gone 365 days without re-confirmation, or whose company is
+discontinued, keeps its page but drops out of both. Marketplace URLs disappear
+entirely while the marketplace master switch is off.
+
+AI crawlers are deliberately **not** blocked in `robots.txt` — that is what
+`llms.txt` is for. Note that naming one (`User-agent: GPTBot`) would make it
+ignore the `User-agent: *` group's `Disallow` lines altogether.
+
 # Verification monitor (run daily)
 
 Emails owners whose listings are older than 90 days (at most once every 30 days) and prints how many exceptions staff need to handle.

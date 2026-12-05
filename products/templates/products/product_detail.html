@@ -164,10 +164,10 @@
                         {{ product.category.name }}
                     </a>
                 {% endif %}
-                {% if product.category and product.origin_type %}
+                {% if show_product_types and product.category and product.origin_type %}
                     <span class="text-base-content/25" aria-hidden="true">·</span>
                 {% endif %}
-                {% if product.origin_type %}
+                {% if show_product_types and product.origin_type %}
                     <a href="/product-classification/" class="link link-hover text-base-content/55">
                         {{ product.get_origin_type_display }}
                     </a>
@@ -384,10 +384,10 @@
                             <span class="block font-semibold text-base-content">{{ business.name }}</span>
                             <span class="mt-0.5 block text-sm text-base-content/55">
                                 {% if business.town_or_city %}{{ business.town_or_city }}{% endif %}
-                                {% if business.town_or_city and business.is_trusted %}
+                                {% if show_verification_levels and business.town_or_city and business.is_trusted %}
                                     <span class="text-base-content/30">·</span>
                                 {% endif %}
-                                {% if business.is_trusted %}
+                                {% if show_verification_levels and business.is_trusted %}
                                     <span class="text-success">{{ business.level_meta.label }}</span>
                                 {% endif %}
                             </span>

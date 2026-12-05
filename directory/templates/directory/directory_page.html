@@ -21,7 +21,7 @@
     x-data="{ clearActive: {{ filters_active|yesno:'true,false' }} }"
     @change="
         const data = new FormData($el);
-        clearActive = ['q', 'category', 'town_or_city', 'origin_type', 'verified'].some(function (key) {
+        clearActive = ['q', 'category', 'origin_type', 'verification_level'].some(function (key) {
             return data.getAll(key).some(function (value) {
                 return String(value).trim() !== '';
             });
@@ -29,7 +29,7 @@
     "
     @input="
         const data = new FormData($el);
-        clearActive = ['q', 'category', 'town_or_city', 'origin_type', 'verified'].some(function (key) {
+        clearActive = ['q', 'category', 'origin_type', 'verification_level'].some(function (key) {
             return data.getAll(key).some(function (value) {
                 return String(value).trim() !== '';
             });

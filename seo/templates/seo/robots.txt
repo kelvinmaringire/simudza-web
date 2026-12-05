@@ -1,0 +1,35 @@
+# {{ sitemap_url }}
+#
+# AI crawlers are allowed here on purpose. Simudza is a public registry, and
+# {{ llms_url }} exists so an assistant can read it without crawling every page.
+#
+# Do not add a "User-agent: GPTBot" style group to block one: per RFC 9309 a
+# crawler that matches a named group ignores the "User-agent: *" group entirely,
+# so a named group would also hand it the admin and checkout paths below unless
+# every Disallow here were repeated inside it.
+
+User-agent: *
+{% for path in disallowed_paths %}Disallow: {{ path }}
+{% endfor %}{% for pattern in disallowed_patterns %}Disallow: {{ pattern }}
+{% endfor %}
+# Filter, sort and pagination parameters turn one page into hundreds of
+# near-identical URLs. A wildcard is a Google/Bing extension that other
+# crawlers ignore, so the canonical tag on each page is the real defence.
+Disallow: /*?*q=
+Disallow: /*?*page=
+Disallow: /*?*sort=
+Disallow: /*?*category=
+Disallow: /*?*maker=
+Disallow: /*?*origin=
+Disallow: /*?*origin_type=
+Disallow: /*?*business_type=
+Disallow: /*?*verification_level=
+Disallow: /*?*verified=
+Disallow: /*?*min_price=
+Disallow: /*?*max_price=
+Disallow: /*?*variant=
+{% if extra_rules %}
+# Added in Wagtail admin, under Settings -> SEO and discovery.
+{{ extra_rules }}
+{% endif %}
+Sitemap: {{ sitemap_url }}

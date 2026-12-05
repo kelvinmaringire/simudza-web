@@ -8,8 +8,10 @@ from django.utils.safestring import mark_safe
 from django.views.decorators.http import require_POST
 from django.views.generic import DetailView, ListView
 
+from home.models import product_types_visible, verification_levels_visible
 from products.models import Product, ProductImage, ProductVariantImage
 from products.views import build_gallery
+from seo.meta import listing_meta, marketplace_product_meta
 
 from .availability import MarketplaceEnabledMixin, require_cart_enabled
 from .models import MarketplacePage, VariantOffer
@@ -44,10 +46,15 @@ class MarketplaceProductQuerysetMixin(MarketplaceEnabledMixin):
         return {
             "category": params.get("category", "").strip(),
             "maker": params.get("maker", "").strip(),
-            "origin": params.get("origin", "").strip(),
+            "origin": (
+                params.get("origin", "").strip()
+                if product_types_visible(self.request)
+                else ""
+            ),
             "min_price": parse_price(params.get("min_price", "")),
             "max_price": parse_price(params.get("max_price", "")),
-            "verified": params.get("verified") == "true",
+            "verified": params.get("verified") == "true"
+            and verification_levels_visible(self.request),
         }
 
     def get_sort_key(self):
@@ -90,6 +97,18 @@ class MarketplaceIndexView(MarketplaceProductQuerysetMixin, ListView):
     model = Product
     context_object_name = "products"
     template_name = "marketplace/marketplace_page.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page_meta"] = listing_meta(
+            self.request,
+            title="Marketplace",
+            description=(
+                "Zimbabwean products you can buy right now from the makers "
+                "listed on Simudza."
+            ),
+        )
+        return context
 
     def is_results_request(self):
         headers = self.request.headers
@@ -322,6 +341,7 @@ class MarketplaceProductDetailView(MarketplaceEnabledMixin, DetailView):
                     gallery,
                     sellable,
                 ),
+                "page_meta": marketplace_product_meta(product, self.request),
             }
         )
         return context

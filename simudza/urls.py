@@ -17,6 +17,10 @@ urlpatterns = [
     path("products/", include("products.urls")),
     path("accounts/", include("accounts.urls")),
     path("reviews/", include("reviews.urls")),
+    # Discovery files at the site root: sitemap.xml, robots.txt, llms.txt,
+    # security.txt and friends. Must stay above the Wagtail catch-all below,
+    # which would otherwise try to resolve them as page paths.
+    path("", include("seo.urls")),
 ]
 
 

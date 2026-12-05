@@ -1,0 +1,19 @@
+/* TEAM */
+{% if credits %}
+{{ credits }}
+{% else %}
+Simudza is built and maintained in Zimbabwe.
+Add the people here in Wagtail admin, under Settings -> SEO and discovery.
+{% endif %}
+
+/* SITE */
+Site: {{ identity.name }} -- {{ site_url }}
+Standards: HTML5, CSS3
+Language: English
+Doctype: HTML5
+
+/* TECHNOLOGY */
+Backend: Python, Django, Wagtail
+Database: PostgreSQL with PostGIS
+Frontend: Tailwind CSS, daisyUI, htmx, Alpine.js
+Typeface: Geist

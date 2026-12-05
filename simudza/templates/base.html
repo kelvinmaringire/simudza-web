@@ -22,13 +22,15 @@
             {% if current_site and current_site.site_name %}- {{ current_site.site_name }}{% endif %}
             {% endblock %}
         </title>
-        {% if page.search_description %}
-        <meta name="description" content="{{ page.search_description }}" />
-        {% endif %}
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 
-        {# Favicon #}
+        {# Description, canonical URL and link previews. See seo/meta.py. #}
+        {% include "partials/head_meta.html" %}
+
+        {# Favicon, and the installable web app identity #}
         <link rel="icon" type="image/svg+xml" href="{% static 'assets/favicon.svg' %}" />
+        <link rel="manifest" href="{% url 'seo:manifest' %}" />
+        <meta name="theme-color" content="{{ seo_theme_color }}" />
 
         {# Theme: applied before first paint so there is no flash of the wrong theme #}
         <script type="text/javascript" src="{% static 'js/theme.js' %}?v={{ STATIC_VERSION }}"></script>
@@ -61,6 +63,10 @@
 
         {% block extra_css %}
         {# Override this in templates to add extra stylesheets #}
+        {% endblock %}
+
+        {% block extra_head %}
+        {# Override this in templates to add extra <head> tags #}
         {% endblock %}
     </head>
 

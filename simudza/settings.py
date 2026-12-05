@@ -51,11 +51,14 @@ ALLOWED_HOSTS = env_list(
     "*" if DEBUG else "simudza.com,localhost,127.0.0.1,[::1]",
 )
 
-CSRF_TRUSTED_ORIGINS = [
-    f"https://{host}"
-    for host in ALLOWED_HOSTS
-    if not host.startswith(("localhost", "127.", "[", "*"))
+# One rule for "a real host this site is reached on", used both to trust CSRF
+# origins and to work out the site's own base URL below.
+_PRIVATE_HOST_PREFIXES = ("localhost", "127.", "[", "*")
+_public_hosts = [
+    host for host in ALLOWED_HOSTS if not host.startswith(_PRIVATE_HOST_PREFIXES)
 ]
+
+CSRF_TRUSTED_ORIGINS = [f"https://{host}" for host in _public_hosts]
 
 
 # Application definition
@@ -73,6 +76,7 @@ INSTALLED_APPS = [
     "reviews",
     "history",
     "duplicates",
+    "seo",
 
     "wagtail.contrib.forms",
     "wagtail.contrib.redirects",
@@ -95,6 +99,10 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    # Installed for its bundled sitemap.xml / sitemap_index.xml templates; the
+    # Sitemap classes live in seo/sitemaps.py. It needs no database table and
+    # works without django.contrib.sites, which this project does not use.
+    "django.contrib.sitemaps",
 ]
 
 MIDDLEWARE = [
@@ -138,6 +146,8 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "marketplace.context_processors.cart_context",
                 "simudza.utils.context_processors.static_version",
+                "simudza.utils.context_processors.verification_visibility",
+                "seo.context_processors.page_meta",
             ],
             "loaders": _TEMPLATE_LOADERS,
         },
@@ -277,7 +287,10 @@ if not DEBUG:
 
 # Wagtail settings
 
-WAGTAIL_SITE_NAME = "simudza"
+# Fallback name for the Wagtail admin and for any surface asking what this site
+# is called. The Site row's own site_name wins where one is set; keep the two in
+# step with `manage.py set_default_site`.
+WAGTAIL_SITE_NAME = "Simudza"
 
 # Search
 # https://docs.wagtail.org/en/stable/topics/search/backends.html
@@ -287,9 +300,19 @@ WAGTAILSEARCH_BACKENDS = {
     }
 }
 
-# Base URL to use when referring to full URLs within the Wagtail admin backend -
-# e.g. in notification emails. Don't include '/admin' or a trailing slash
-WAGTAILADMIN_BASE_URL = os.getenv("WAGTAILADMIN_BASE_URL", "http://localhost:8000")
+# The site's own base URL, used for full URLs outside a request: Wagtail admin
+# notification emails, and the hostname `manage.py set_default_site` writes to
+# the Wagtail Site row. No '/admin', no trailing slash.
+#
+# Defaults to the first real host in ALLOWED_HOSTS so a production deploy is
+# right without anyone remembering to set it. In development it cannot be
+# guessed — the container listens on 8000 but the port published to the browser
+# is whatever docker-compose maps it to — so set it in .env there.
+WAGTAILADMIN_BASE_URL = env_str(
+    "WAGTAILADMIN_BASE_URL",
+    f"https://{_public_hosts[0]}" if _public_hosts and not DEBUG
+    else "http://localhost:8000",
+)
 
 # Wagtail image collection for logos uploaded from the owner dashboard. Looked up
 # by name (ids differ between environments) and created under Root if missing.

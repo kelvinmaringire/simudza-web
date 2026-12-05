@@ -1,0 +1,9 @@
+# Security contact for {{ canonical }}
+# Format: RFC 9116 (https://www.rfc-editor.org/rfc/rfc9116). This file is not signed.
+
+Contact: {{ contact }}
+Expires: {{ expires|date:"Y-m-d" }}T{{ expires|date:"H:i:s" }}Z
+Preferred-Languages: en
+Canonical: {{ canonical }}
+{% if policy_url %}Policy: {{ policy_url }}
+{% endif %}

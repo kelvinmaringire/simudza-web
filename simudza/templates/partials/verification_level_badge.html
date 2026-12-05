@@ -1,4 +1,4 @@
-{% if level_meta %}
+{% if show_verification_levels and level_meta %}
     <span
         class="badge badge-sm {{ level_meta.badge_class }} gap-1{% if class %} {{ class }}{% endif %}"
         title="{{ level_meta.description }}"

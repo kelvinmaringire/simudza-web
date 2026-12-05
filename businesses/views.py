@@ -8,14 +8,17 @@ from django.views.generic import DetailView, FormView, ListView, TemplateView
 from products.models import Product
 
 from .forms import OwnerCompanyForm, OwnerProductForm
+from home.models import verification_levels_visible
+from seo.meta import business_meta, listing_meta
+
 from .models import Business
+from .verification.levels import level_legend, parse_level
 
 
 FILTER_PARAM_NAMES = (
     "q",
     "business_type",
-    "town_or_city",
-    "verified",
+    "verification_level",
 )
 
 
@@ -63,17 +66,16 @@ class BusinessListQuerysetMixin(BusinessQuerysetMixin):
     def get_selected_business_type(self):
         return (self.request.GET.get("business_type") or "").strip()
 
-    def get_selected_town(self):
-        return (self.request.GET.get("town_or_city") or "").strip()
-
-    def get_verified_only(self):
-        return self.request.GET.get("verified") in {"1", "true", "on", "yes"}
+    def get_selected_verification_level(self):
+        if not verification_levels_visible(self.request):
+            return None
+        return parse_level(self.request.GET.get("verification_level"))
 
     def filters_are_active(self):
-        if self.get_verified_only():
+        if self.get_selected_verification_level():
             return True
         for name in FILTER_PARAM_NAMES:
-            if name == "verified":
+            if name == "verification_level":
                 continue
             if self.request.GET.get(name, "").strip():
                 return True
@@ -83,16 +85,6 @@ class BusinessListQuerysetMixin(BusinessQuerysetMixin):
         params = self.request.GET.copy()
         params.pop("page", None)
         return params.urlencode()
-
-    def get_town_choices(self):
-        return list(
-            self.get_base_queryset()
-            .visible_in_search()
-            .exclude(town_or_city="")
-            .values_list("town_or_city", flat=True)
-            .distinct()
-            .order_by("town_or_city")
-        )
 
     def get_queryset(self):
         queryset = self.get_base_queryset().visible_in_search()
@@ -109,16 +101,9 @@ class BusinessListQuerysetMixin(BusinessQuerysetMixin):
         if business_type:
             queryset = queryset.filter(business_type=business_type)
 
-        town = self.get_selected_town()
-        if town:
-            queryset = queryset.filter(town_or_city__iexact=town)
-
-        if self.get_verified_only():
-            from businesses.verification.levels import TRUSTED_LEVELS
-
-            queryset = queryset.filter(
-                verification_level__in=TRUSTED_LEVELS,
-            )
+        level = self.get_selected_verification_level()
+        if level:
+            queryset = queryset.filter(verification_level=level)
         return queryset
 
     def get_context_data(self, **kwargs):
@@ -127,11 +112,11 @@ class BusinessListQuerysetMixin(BusinessQuerysetMixin):
         context["filter_qs"] = self.get_filter_querystring()
         context["filters_active"] = self.filters_are_active()
         context["selected_business_type"] = self.get_selected_business_type()
-        context["selected_town"] = self.get_selected_town()
-        context["verified_only"] = self.get_verified_only()
+        level = self.get_selected_verification_level()
+        context["selected_verification_level"] = level.value if level else ""
         if self.include_filter_facets:
             context["business_types"] = Business.BusinessType.choices
-            context["town_choices"] = self.get_town_choices()
+            context["verification_levels"] = level_legend()
         return context
 
 
@@ -139,6 +124,18 @@ class BusinessListView(BusinessListQuerysetMixin, ListView):
     model = Business
     context_object_name = "businesses"
     template_name = "businesses/business_list.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page_meta"] = listing_meta(
+            self.request,
+            title="Companies",
+            description=(
+                "Every company listed on the Simudza registry, with what it "
+                "makes and how its details were verified."
+            ),
+        )
+        return context
 
 
 class BusinessResultsView(BusinessListQuerysetMixin, ListView):
@@ -175,6 +172,7 @@ class BusinessDetailView(BusinessQuerysetMixin, DetailView):
         context["products"] = products
         context["categories"] = categories
         context["videos"] = list(self.object.videos.all())
+        context["page_meta"] = business_meta(self.object, self.request)
         return context
 
 

@@ -76,6 +76,7 @@
     </div>
 </div>
 
+{% if show_product_types %}
 <div class="form-control w-full" x-data="{ open: {{ filters.origin|yesno:'true,false' }} }">
     <span class="label py-1"><span class="label-text text-xs">Product type</span></span>
     <div class="bg-base-100 border-base-300 w-full rounded-box border">
@@ -114,6 +115,7 @@
         </div>
     </div>
 </div>
+{% endif %}
 
 <div class="form-control w-full">
     <span class="label py-1"><span class="label-text text-xs">Price ({{ currency_code }})</span></span>
@@ -148,12 +150,14 @@
     </div>
 </div>
 
+{% if show_verification_levels %}
 <div class="form-control w-full gap-2">
     <label class="label cursor-pointer justify-start gap-2 py-1">
         <input type="checkbox" name="verified" value="true" class="checkbox checkbox-xs" {% if filters.verified %}checked{% endif %} />
         <span class="label-text text-sm">Verified makers only</span>
     </label>
 </div>
+{% endif %}
 
 <a
     href="{% url 'marketplace:index' %}"

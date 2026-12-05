@@ -1,7 +1,7 @@
 import django_filters
 from django.db.models import Q
 
-from businesses.verification.levels import TRUSTED_LEVELS
+from businesses.verification.levels import VerificationLevel
 from categories.models import Category
 from products.models import Product, product_searchable_q
 
@@ -129,13 +129,6 @@ class DirectoryListingFilter(django_filters.FilterSet):
         label="Category",
     )
 
-    town_or_city = django_filters.ChoiceFilter(
-        field_name="product__business__town_or_city",
-        lookup_expr="iexact",
-        empty_label=None,
-        label="Town / city",
-    )
-
     origin_type = django_filters.ChoiceFilter(
         field_name="product__origin_type",
         choices=Product.OriginType.choices,
@@ -143,29 +136,16 @@ class DirectoryListingFilter(django_filters.FilterSet):
         label="Product type",
     )
 
-    verified = django_filters.BooleanFilter(
-        method="filter_verified",
-        label="Verified only",
+    verification_level = django_filters.ChoiceFilter(
+        field_name="product__business__verification_level",
+        choices=VerificationLevel.choices,
+        empty_label="All verification levels",
+        label="Verification level",
     )
 
     class Meta:
         model = DirectoryListing
         fields = []
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        listed = _directory_base_qs()
-
-        towns = (
-            listed.exclude(product__business__town_or_city="")
-            .values_list("product__business__town_or_city", flat=True)
-            .distinct()
-            .order_by("product__business__town_or_city")
-        )
-        self.filters["town_or_city"].field.choices = [
-            ("", "All towns / cities"),
-            *[(town, town) for town in towns],
-        ]
 
     def filter_q(self, queryset, name, value):
         value = (value or "").strip()
@@ -187,10 +167,3 @@ class DirectoryListingFilter(django_filters.FilterSet):
         return queryset.filter(
             product__category_id__in=_category_descendant_ids(value)
         )
-
-    def filter_verified(self, queryset, name, value):
-        if value is True:
-            return queryset.filter(
-                product__business__verification_level__in=TRUSTED_LEVELS,
-            )
-        return queryset

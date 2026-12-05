@@ -56,6 +56,21 @@ class ProductQuerySet(models.QuerySet):
     def visible_in_search(self):
         return self.filter(product_searchable_q())
 
+    def publicly_listed(self):
+        """
+        Products the public site offers up on its own: searchable, and not
+        hidden from the directory by staff.
+
+        ``show_in_directory`` is a staff decision to keep a product out of the
+        public listings, so anything that publishes the catalogue on the site's
+        behalf — the sitemap, llms.txt, a future export or feed — honours it.
+        The product's own page still serves, which is why this is a separate
+        rule from ``visible_in_search()``.
+        """
+        return self.visible_in_search().exclude(
+            directory_listing__show_in_directory=False
+        )
+
 
 class Product(ClusterableModel):
     class ProductStatus(models.TextChoices):

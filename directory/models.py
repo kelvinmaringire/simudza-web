@@ -83,6 +83,12 @@ class DirectoryPage(Page):
 
         return redirect("directory:index", permanent=False)
 
+    def get_sitemap_urls(self, request=None):
+        # This page only redirects, so it is never worth indexing; the sitemap
+        # lists /directory/ itself instead. Wagtail defines this hook for the
+        # purpose, which keeps the exclusion next to the redirect that causes it.
+        return []
+
 
 class ProductRequestStatus(models.TextChoices):
     """Where a visitor's product request stands in the staff queue."""
